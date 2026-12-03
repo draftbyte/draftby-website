@@ -1,0 +1,34 @@
+# DraftByte showcase site configuration.
+# Parsed by generate.py's minimal YAML reader (fixed shape: scalars, lists,
+# dicts, | and > block scalars — no anchors, no flow syntax).
+
+site:
+  title: DraftByte
+  tagline: Small, offline, dependency-light tools. AI drafts, honest human audit.
+  description: >
+    DraftByte is a small workshop of offline CLI tools and templates. Every
+    project ships with a provenance record: what the AI drafted, what a human
+    verified, and what remains unverified.
+  github: draftbyte
+  url: https://draftbyte.github.io
+
+# Categories are fixed so the filter bar stays stable as projects land.
+categories: [CLI Tools, Web Templates, Utilities]
+
+projects:
+  - repo: draftbyte/draftbyte
+    name: dbcheck
+    category: CLI Tools
+    icon: terminal
+    status: released
+    featured: true
+    install: git clone https://github.com/draftbyte/draftbyte && python3 dbcheck/dbcheck.py validate provenance.json
+    description: >
+      Validates dbcheck provenance records (format 0.1.0) — structure, evidence
+      hashes and commit binding. Stdlib-only Python, no network, no dependencies.
+    demo: |
+      $ python3 dbcheck/dbcheck.py validate provenance.json
+      OK: record valid (D1-D4 pass); 0 claim(s), 3 unverified area(s)
+    notes:
+      - Exit codes 0-5 map to diagnostics D1-D4 (schema, commit binding, evidence, privacy).
+      - dbcheck checks only that a self-reported record is well-formed; it is not proof or certification.

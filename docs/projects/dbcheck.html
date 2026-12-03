@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dbcheck — DraftByte</title>
+<meta name="description" content="dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DraftByte">
+<meta property="og:title" content="dbcheck — DraftByte">
+<meta property="og:description" content="dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.">
+<meta property="og:url" content="https://draftbyte.github.io/projects/dbcheck.html">
+<link rel="canonical" href="https://draftbyte.github.io/projects/dbcheck.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">D</span>DraftByte</a>
+    <nav aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="content">
+<div class="proj-body container prose">
+<p class="lead">dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.</p>
+<section class="proj-section"><h2>Notes</h2><ul><li>Exit codes 0-5 map to diagnostics D1-D4 (schema, commit binding, evidence, privacy).</li><li>dbcheck checks only that a self-reported record is well-formed; it is not proof or certification.</li></ul></section>
+<section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/draftbyte &amp;&amp; python3 dbcheck/dbcheck.py validate provenance.json"><code>git clone https://github.com/draftbyte/draftbyte &amp;&amp; python3 dbcheck/dbcheck.py validate provenance.json</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
+<section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 dbcheck/dbcheck.py validate provenance.json
+OK: record valid (D1-D4 pass); 0 claim(s), 3 unverified area(s)</code></pre></section>
+<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v1.0.0</span><span>2026-11-28 &middot; <a href="https://github.com/draftbyte/draftbyte/releases/tag/v1.0.0">release notes on GitHub</a></span></div></section>
+<p><a class="btn" href="https://github.com/draftbyte/draftbyte">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/draftbyte/issues">Issues</a></p>
+</div>
+<script>// DraftByte showcase — progressive enhancement only.
+// (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
+// Without JS, all cards render and links work; with JS, filtering is instant.
+(function () {
+  "use strict";
+
+  var btns = document.querySelectorAll(".filter-btn");
+  var cards = document.querySelectorAll(".card");
+  if (btns.length && cards.length) {
+    var apply = function (cat) {
+      cards.forEach(function (c) {
+        var show = cat === "all" || c.getAttribute("data-category") === cat;
+        c.classList.toggle("is-hidden", !show);
+      });
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-cat") === cat ? "true" : "false");
+      });
+    };
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { apply(b.getAttribute("data-cat")); });
+    });
+  }
+
+  document.querySelectorAll(".cmd[data-copy]").forEach(function (pre) {
+    var btn = pre.querySelector(".copy-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var text = pre.getAttribute("data-copy");
+      var done = function () {
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col footer-brand">
+      <p class="footer-name">DraftByte</p>
+      <p class="footer-tag">Small, offline, dependency-light tools.<br>AI-assisted drafts, reviewed and verified by a human.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Projects</p>
+      <a href="../index.html">All projects</a>
+      <a href="https://github.com/draftbyte">GitHub organization</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Site</p>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <span>© 2026 DraftByte. Plain static HTML — no analytics, no tracking.</span>
+    <span>Generated by generate.py — the site is a view of the repositories, not a second copy of the truth.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(title)s — DraftByte</title>
+<meta name="description" content="%(meta_description)s">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DraftByte">
+<meta property="og:title" content="%(title)s — DraftByte">
+<meta property="og:description" content="%(meta_description)s">
+<meta property="og:url" content="%(canonical)s">
+<link rel="canonical" href="%(canonical)s">
+<link rel="icon" href="%(favicon)s">
+<link rel="stylesheet" href="%(root)sstyle.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="%(root)sindex.html"><span class="brand-mark" aria-hidden="true">D</span>DraftByte</a>
+    <nav aria-label="Main">
+      %(nav)s
+    </nav>
+  </div>
+</header>
+<main id="content">
+%(body)s
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col footer-brand">
+      <p class="footer-name">DraftByte</p>
+      <p class="footer-tag">Small, offline, dependency-light tools.<br>AI-assisted drafts, reviewed and verified by a human.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Projects</p>
+      <a href="%(root)sindex.html">All projects</a>
+      <a href="https://github.com/draftbyte">GitHub organization</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Site</p>
+      <a href="%(root)sabout.html">About</a>
+      <a href="%(root)scontact.html">Contact</a>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <span>© %(year)s DraftByte. Plain static HTML — no analytics, no tracking.</span>
+    <span>%(colophon)s</span>
+  </div>
+</footer>
+</body>
+</html>
