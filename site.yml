@@ -15,6 +15,27 @@ site:
 # Categories are fixed so the filter bar stays stable as projects land.
 categories: [CLI Tools, Web Templates, Utilities]
 
+# The Lab: experiments and work-in-progress. HONESTY RULE: items here are not
+# shipped tools, have no release, and must never be presented as one.
+lab:
+  - name: dbcheck 0.2 schema
+    status: exploring
+    blurb: >
+      Sketching a format 0.2.0 for provenance records — backwards-compatible
+      schema evolution, richer evidence types. Nothing published yet.
+  - name: pocketbox --watch
+    status: exploring
+    blurb: >
+      Interval mode that diffs two snapshots (memory, ports, processes) and
+      prints what changed. Open question: how small can the diff stay while
+      staying honest about cumulative counters.
+  - name: starter-landing variants
+    status: planned
+    blurb: >
+      Three more single-file templates (docs page, changelog page, 404) in the
+      same tokens-first style. Planned, not started — listed here so it cannot
+      silently ship unfinished.
+
 projects:
   - repo: draftbyte/draftbyte
     name: dbcheck

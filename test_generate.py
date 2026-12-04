@@ -24,9 +24,9 @@ def make_site(extra_projects=()):
     return site
 
 
-def build_to_tmp(site, snapshot=SNAPSHOT):
+def build_to_tmp(site, snapshot=SNAPSHOT, readmes=None):
     tmp = tempfile.mkdtemp()
-    files = generate.build(site, snapshot, tmp)
+    files = generate.build(site, snapshot, tmp, readmes)
     out = Path(tmp)
     return out, files
 
@@ -76,7 +76,7 @@ class TestBuildPages(unittest.TestCase):
     def test_index_has_cards_and_filter(self):
         html = read(self.out, "index.html")
         n = len(self.site["projects"])
-        self.assertEqual(html.count('<article class="card"'), n)
+        self.assertEqual(html.count('<article class="card reveal"'), n)
         self.assertIn('data-category="CLI Tools"', html)
         cats = {}
         for p in self.site["projects"]:
@@ -129,6 +129,136 @@ class TestBuildPages(unittest.TestCase):
         self.assertIn('href="about.html"', html)
         self.assertIn('href="contact.html"', html)
         self.assertIn('href="projects/dbcheck.html"', html)
+
+
+class TestLabSection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, cls.files = build_to_tmp(cls.site)
+
+    def test_lab_rendered_from_site_yml(self):
+        html = read(self.out, "index.html")
+        lab = self.site.get("lab") or []
+        self.assertTrue(lab)
+        self.assertIn("The Lab", html)
+        for item in lab:
+            self.assertIn(generate.esc(item["name"]), html)
+            self.assertIn(generate.esc(item["blurb"]).split()[0], html)
+        # WIP statuses must be visibly distinct from shipped badges
+        self.assertIn(">exploring</span>", html)
+        self.assertIn(">planned</span>", html)
+        self.assertIn("NOT shipped", html)
+
+    def test_no_lab_items_means_no_lab_section(self):
+        site = make_site()
+        site["lab"] = []
+        out, _ = build_to_tmp(site)
+        self.assertNotIn('id="lab"', read(out, "index.html"))
+
+
+class TestReadmeQuickstart(unittest.TestCase):
+    README = (
+        "# dbcheck\n"
+        "\n"
+        "A provenance validator with `inline code` and **bold** claims.\n"
+        "\n"
+        "```sh\n"
+        "python3 dbcheck.py validate\n"
+        "```\n"
+        "\n"
+        "## Install\n"
+        "\n"
+        "Later section, excluded.\n"
+    )
+
+    def test_extract_readme_intro(self):
+        intro = generate.extract_readme_intro(self.README)
+        self.assertNotIn("Later section", intro)
+        self.assertIn("provenance validator", intro)
+        self.assertEqual(generate.extract_readme_intro("# only title\n"), "")
+
+    def test_readme_intro_html_escapes_hostile_input(self):
+        hostile = "<script>alert(1)</script> `x` **b**\n\n```sh\nrm -rf / <>&\n```"
+        out = generate.readme_intro_html(hostile)
+        self.assertNotIn("<script>", out)
+        self.assertIn("&lt;script&gt;", out)
+        self.assertIn("<code>x</code>", out)
+        self.assertIn("<b>b</b>", out)
+        self.assertIn("<pre", out)
+
+    def test_project_page_includes_quickstart_from_cache(self):
+        site = make_site()
+        out, _ = build_to_tmp(site, readmes={"draftbyte/draftbyte": self.README})
+        html = read(out, "projects/dbcheck.html")
+        self.assertIn("Quickstart", html)
+        self.assertIn("From the repository README", html)
+        self.assertIn("provenance validator", html)
+        self.assertIn("python3 dbcheck.py validate", html)
+        # other projects without cached README keep the fallback (no Quickstart)
+        self.assertNotIn("Quickstart", read(out, "projects/pocketbox.html"))
+
+    def test_readme_cache_written_and_reused_offline(self):
+        site = make_site()
+        out, files = build_to_tmp(site, readmes={"draftbyte/draftbyte": self.README})
+        self.assertIn("cache/readmes.json", files)
+        cached = json.loads((out / "cache" / "readmes.json").read_text(encoding="utf-8"))
+        self.assertEqual(cached["draftbyte/draftbyte"], self.README)
+
+    def test_truncated_readme_ends_cleanly(self):
+        site = make_site()
+        long_readme = "para\n\n" + ("word " * 3000)
+        out, _ = build_to_tmp(site, readmes={"draftbyte/draftbyte": long_readme})
+        html = read(out, "projects/dbcheck.html")
+        self.assertIn("Quickstart", html)
+        self.assertIn("&hellip;", html)
+
+
+class TestHeroWidget(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, _ = build_to_tmp(cls.site)
+
+    def test_widget_present_with_static_fallback(self):
+        html = read(self.out, "index.html")
+        self.assertIn("live-widget", html)
+        self.assertIn("command-center/data/state.json", html)
+        # static values are inline (the no-JS / fetch-failure state)
+        expected_repos = len(SNAPSHOT) or len(self.site["projects"])
+        self.assertIn('data-lw="repos">%d</dd>' % expected_repos, html)
+        self.assertIn('data-lw="release">', html)
+        self.assertIn("Static snapshot", html)
+
+    def test_widget_fallback_reflects_snapshot_release(self):
+        latest = ""
+        for data in SNAPSHOT.values():
+            tag = (data.get("latest_release") or {}).get("tag", "")
+            if tag and tag > latest:
+                latest = tag
+        html = read(self.out, "index.html")
+        self.assertIn('data-lw="release">%s</dd>' % latest, html)
+
+
+class TestMobileNav(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, _ = build_to_tmp(cls.site)
+
+    def test_nav_toggle_in_base_pages(self):
+        for name in ("index.html", "about.html", "projects/dbcheck.html"):
+            html = read(self.out, name)
+            self.assertIn("nav-toggle", html)
+            self.assertIn('aria-expanded="false"', html)
+            self.assertIn('aria-controls="site-nav"', html)
+            self.assertIn('id="site-nav"', html)
+
+    def test_mobile_nav_css_exists_and_targets_640(self):
+        css = read(self.out, "style.css")
+        self.assertIn(".nav-toggle", css)
+        self.assertIn(".site-header.nav-open nav", css)
+        self.assertRegex(css, r"@media \(max-width: 640px\)[\s\S]*\.site-header\.nav-open nav")
 
 
 class TestEscaping(unittest.TestCase):

@@ -163,7 +163,7 @@ def parse_site_yaml(text):
                 block_indent = indent
                 continue
             if v == "":
-                child = [] if k in ("projects", "notes", "categories") else {}
+                child = [] if k in ("projects", "notes", "categories", "lab") else {}
                 if isinstance(parent, dict):
                     parent[k] = child
                 elif current_item is not None:
@@ -185,10 +185,10 @@ def parse_site_yaml(text):
 # ---------------------------------------------------------------------------
 # GitHub API fetch (--fetch only; offline-safe pure functions are unit-tested)
 # ---------------------------------------------------------------------------
-def github_request(path, token=None):
+def github_request(path, token=None, accept="application/vnd.github+json"):
     url = path if path.startswith("http") else GITHUB_API + path
     req = urllib.request.Request(url, headers={
-        "Accept": "application/vnd.github+json",
+        "Accept": accept,
         "User-Agent": USER_AGENT,
         "X-GitHub-Api-Version": "2022-11-28",
     })
@@ -228,6 +228,74 @@ def fetch_snapshot(repo_slugs, token=None):
         releases_json = github_request("/repos/%s/%s/releases" % (owner, name), token)
         snapshot[slug] = parse_repo_payload(repo_json, releases_json)
     return snapshot
+
+
+def fetch_readme(repo, token=None):
+    """Fetch the raw README of a repository. Returns text or None on any failure."""
+    try:
+        url = "%s/repos/%s/readme" % (GITHUB_API, repo)
+        req = urllib.request.Request(url, headers={
+            "Accept": "application/vnd.github.raw",
+            "User-Agent": USER_AGENT,
+            "X-GitHub-Api-Version": "2022-11-28",
+        })
+        token = token or os.environ.get("GITHUB_TOKEN")
+        if token:
+            req.add_header("Authorization", "Bearer %s" % token)
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
+            return resp.read().decode("utf-8").strip()
+    except Exception:
+        return None
+
+
+def extract_readme_intro(text):
+    """First section of a README: skip leading H1 lines, stop at the first
+    '## ' heading after body content starts. Returns "" when there is no body."""
+    lines = (text or "").splitlines()
+    out, body_started = [], False
+    for ln in lines:
+        if ln.startswith("## ") or ln.startswith("##\t"):
+            if body_started:
+                break
+            continue
+        if ln.startswith("# "):
+            continue  # skip title lines
+        out.append(ln)
+        if ln.strip():
+            body_started = True
+    # trim trailing blank lines
+    while out and not out[-1].strip():
+        out.pop()
+    return "\n".join(out).strip()
+
+
+README_MAX_CHARS = 2200
+
+
+def readme_intro_html(text):
+    """Minimal, escaped markdown rendering of a README intro:
+    fenced code blocks -> pre.cmd, blank-line separated chunks -> <p>,
+    `inline code` -> <code>, **bold** -> <b>. Everything else stays literal."""
+    parts = []
+    chunks = (text or "").split("```")
+    for i, chunk in enumerate(chunks):
+        if i % 2 == 1:  # fenced block; first line may be a language tag
+            first = chunk.split("\n", 1)
+            body = first[1] if len(first) == 2 else chunk
+            parts.append('<pre class="cmd"><code>%s</code></pre>' % esc(body.strip("\n")))
+            continue
+        for para in re.split(r"\n\s*\n", chunk):
+            para = para.strip()
+            if not para:
+                continue
+            para = esc(para)
+            para = re.sub(r"`([^`]+)`", r"<code>\1</code>", para)
+            para = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", para)
+            parts.append("<p>%s</p>" % para)
+    html_out = "\n".join(parts)
+    if len(html_out) > README_MAX_CHARS:
+        html_out = html_out[:README_MAX_CHARS].rsplit("<", 1)[0] + "<p>&hellip;</p>"
+    return html_out
 
 
 # ---------------------------------------------------------------------------
@@ -313,7 +381,7 @@ def card_html(p, snap, root=""):
     if stars:
         meta_bits.append('<span class="caption">%d star%s</span>' % (stars, "" if stars == 1 else "s"))
     return (
-        '<article class="card" data-category="%s">'
+        '<article class="card reveal" data-category="%s">'
         '<a class="card-link" href="%s">'
         '<div class="card-head">'
         '<span class="card-icon">%s</span>'
@@ -335,7 +403,7 @@ def code_block(text, copyable=False):
     return '<pre class="cmd"%s><code>%s</code>%s</pre>' % (copy_attr, esc(text), btn)
 
 
-def project_page(p, snap, site):
+def project_page(p, snap, site, readmes=None):
     slug = p["slug"]
     repo = p["repo"]
     snap = snap or {}
@@ -368,6 +436,12 @@ def project_page(p, snap, site):
     sections = ['<div class="proj-body container prose">']
     if desc:
         sections.append('<p class="lead">%s</p>' % esc(desc))
+    readme = extract_readme_intro((readmes or {}).get(repo, ""))
+    if readme:
+        sections.append(
+            '<section class="proj-section"><h2>Quickstart</h2>'
+            '<p class="caption">From the repository README, cached at build time.</p>'
+            "%s</section>" % readme_intro_html(readme))
     if p.get("notes"):
         notes = p["notes"] if isinstance(p["notes"], list) else [p["notes"]]
         sections.append('<section class="proj-section"><h2>Notes</h2><ul>%s</ul></section>'
@@ -398,7 +472,65 @@ def project_page(p, snap, site):
                      root="../", meta_description=meta, canonical="projects/%s.html" % slug)
 
 
-def index_html(projects, snapshot, site, categories=CATEGORIES):
+def hero_widget_html(projects, snapshot):
+    """Command-center hero panel. Renders static build-time values inline
+    (the no-JS / fetch-failure state); enhance.js replaces them with live
+    data from the command-center state.json when reachable."""
+    snapshot = snapshot or {}
+    repo_count = len(snapshot) or len(projects)
+    latest_tag, latest_date = "", ""
+    for data in snapshot.values():
+        rel = (data or {}).get("latest_release") or {}
+        if rel.get("tag") and rel.get("date", "") > latest_date:
+            latest_tag, latest_date = rel["tag"], rel["date"]
+    return (
+        '<aside class="live-widget" data-src="https://draftbyte.github.io/command-center/data/state.json" '
+        'aria-label="Live command center status">'
+        '<div class="lw-head"><span class="lw-dot" aria-hidden="true"></span>'
+        '<span class="lw-title">LIVE &middot; COMMAND CENTER</span>'
+        '<span class="lw-age" data-lw="age">BUILD-TIME</span></div>'
+        '<dl class="lw-grid">'
+        '<div class="lw-cell"><dt>REPOS TRACKED</dt><dd data-lw="repos">%d</dd></div>'
+        '<div class="lw-cell"><dt>LATEST RELEASE</dt><dd data-lw="release">%s</dd></div>'
+        '<div class="lw-cell"><dt>STATE SYNCED</dt><dd data-lw="sync">%s</dd></div>'
+        "</dl>"
+        '<p class="lw-note" data-lw="note">Static snapshot from the build. '
+        "JS upgrades this panel live; without network it stays honest.</p>"
+        "</aside>"
+    ) % (repo_count, esc(latest_tag) or "&mdash;", date.today().isoformat())
+
+
+def lab_html(lab, section_no="02"):
+    """The Lab: honest experiments / WIP, visually distinct from shipped tools."""
+    if not lab:
+        return ""
+    cards = []
+    for item in lab:
+        status = (item.get("status") or "exploring").lower()
+        card = (
+            '<article class="lab-card reveal">'
+            '<div class="lab-head"><h3>%s</h3>'
+            '<span class="badge %s">%s</span></div>'
+            '<p class="lab-blurb">%s</p>'
+            "</article>"
+        ) % (esc(item.get("name") or "unnamed experiment"),
+             "status-beta" if status in ("exploring", "wip") else "status-planned",
+             esc(status), esc(item.get("blurb") or ""))
+        cards.append(card)
+    return (
+        '<section class="section container" id="lab">'
+        '<div class="section-head">'
+        '<span class="no">%s</span>'
+        "<h2>The Lab</h2>"
+        '<p class="section-sub">Experiments and work-in-progress. Listed here on '
+        "purpose: these are NOT shipped tools and are not presented as one.</p>"
+        "</div>"
+        '<div class="lab-grid">%s</div>'
+        "</section>"
+    ) % (section_no, "".join(cards))
+
+
+def index_html(projects, snapshot, site, categories=CATEGORIES, readmes=None):
     """Home page: hero line + filter bar (all categories, incl. zero-count) + card grid."""
     snapshot = snapshot or {}
     counts = {c: sum(1 for p in projects if p.get("category", "Utilities") == c) for c in categories}
@@ -425,6 +557,8 @@ def index_html(projects, snapshot, site, categories=CATEGORIES):
     ) % n
     body = (
         '<section class="hero container">'
+        '<div class="hero-grid">'
+        '<div class="hero-copy">'
         '<div class="hero-top">'
         '<span class="sticker sticker-lime tilt-l">SMALL TOOLS · BIG HONESTY</span>'
         '<span class="sticker sticker-violet tilt-r">AI DRAFTS · HUMAN AUDIT</span>'
@@ -435,6 +569,9 @@ def index_html(projects, snapshot, site, categories=CATEGORIES):
         '<p class="lead">%s Each project ships with a provenance record: what the AI '
         "drafted, what a human verified, and what remains unverified.</p>"
         "%s"
+        "</div>"
+        "%s"
+        "</div>"
         "</section>"
         '<div class="marquee-band" aria-hidden="true">'
         '<div class="track">'
@@ -454,8 +591,12 @@ def index_html(projects, snapshot, site, categories=CATEGORIES):
         '<div class="filter-bar" role="group" aria-label="Filter projects by category">%s</div>'
         '<div class="grid">%s</div>'
         "</section>"
+        "%s"
         '<script>%s</script>'
-    ) % (esc(tagline) + " " if tagline else "", stats, "".join(btns), "".join(cards),
+    ) % (esc(tagline) + " " if tagline else "", stats,
+         hero_widget_html(projects, snapshot),
+         "".join(btns), "".join(cards),
+         lab_html(site.get("lab") or []),
          load_template("enhance.js"))
     return base_page(site, "Projects", body, active_nav="")
 
@@ -528,7 +669,7 @@ def contact_html(site):
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
-def build(site, snapshot, out_dir):
+def build(site, snapshot, out_dir, readmes=None):
     out = Path(out_dir)
     if out.exists():
         shutil.rmtree(out)
@@ -550,12 +691,17 @@ def build(site, snapshot, out_dir):
     for p in projects:
         data = snapshot.get(p["repo"]) or snapshot.get(p["slug"]) or {}
         (out / "projects" / ("%s.html" % p["slug"])).write_text(
-            project_page(p, data, site), encoding="utf-8")
+            project_page(p, data, site, readmes), encoding="utf-8")
 
-    (out / "index.html").write_text(index_html(projects, snapshot, site, categories), encoding="utf-8")
+    (out / "index.html").write_text(index_html(projects, snapshot, site, categories, readmes), encoding="utf-8")
     (out / "about.html").write_text(about_html(site), encoding="utf-8")
     (out / "contact.html").write_text(contact_html(site), encoding="utf-8")
     (out / "style.css").write_text(load_template("style.css"), encoding="utf-8")
+    if readmes is not None:
+        cache_dir = out / "cache"
+        cache_dir.mkdir(exist_ok=True)
+        (cache_dir / "readmes.json").write_text(
+            json.dumps(readmes, indent=2, sort_keys=True), encoding="utf-8")
     return sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file())
 
 
@@ -576,17 +722,35 @@ def main(argv=None):
     site = parse_site_yaml(Path(args.site).read_text(encoding="utf-8"))
     slugs = [p["repo"] for p in site.get("projects", []) if p.get("repo")]
 
+    # README quickstart cache: lives in <out>/cache/readmes.json (committed with
+    # docs/), so offline builds reuse the last fetched copy; --fetch refreshes it.
+    # Any fetch failure keeps the old cache entry — the site never breaks.
+    cache_path = Path(args.out) / "cache" / "readmes.json"
+    readmes = {}
+    if cache_path.exists():
+        try:
+            readmes = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            readmes = {}
+
     if args.fetch and args.snapshot:
         ap.error("--fetch and --snapshot are mutually exclusive")
     if args.fetch:
         snapshot = fetch_snapshot(slugs)
+        for slug in slugs:
+            text = fetch_readme(slug)
+            if text:
+                readmes[slug] = text
+            else:
+                readmes.pop(slug, None)
+                print("warning: no README fetched for %s (cached copy cleared)" % slug)
     else:
         snapshot = load_snapshot(args.snapshot or str(SITE_DIR / "data" / "snapshot.json"))
         # offline hygiene: only keep slugs referenced by site.yml
         snapshot = {k: v for k, v in snapshot.items() if k in slugs or k in
                     {p.get("slug") for p in site.get("projects", [])}}
 
-    files = build(site, snapshot, args.out)
+    files = build(site, snapshot, args.out, readmes)
     print("wrote %d files to %s" % (len(files), args.out))
     for f in files:
         print("  " + f)

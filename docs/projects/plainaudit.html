@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plainaudit — DraftByte</title>
-<meta name="description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta name="description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DraftByte">
 <meta property="og:title" content="plainaudit — DraftByte">
-<meta property="og:description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta property="og:description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:url" content="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="canonical" href="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
@@ -22,7 +22,8 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">D</span>DraftByte</a>
-    <nav aria-label="Main">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">MENU</button>
+    <nav id="site-nav" aria-label="Main">
       <a href="../index.html">Home</a>
       <a href="../about.html">About</a>
       <a href="../contact.html">Contact</a>
@@ -31,21 +32,34 @@
 </header>
 <main id="content">
 <div class="proj-body container prose">
-<p class="lead">Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.</p>
+<p class="lead">Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.</p>
+<section class="proj-section"><h2>Quickstart</h2><p class="caption">From the repository README, cached at build time.</p><p>A single-file Python CLI that reads a directory and writes an <code>AUDIT_PACKET.md</code>
+review aid: a file inventory with sha256 hashes, lines matching a small
+auditable pattern list, an import table, and a blank <code>CHECKED</code> section a human
+fills in by hand.</p>
+<p><b>Review aid. Not a security verdict.</b> A clean packet is not a review.</p></section>
 <section class="proj-section"><h2>Notes</h2><ul><li>Findings are informational; the tool never claims code is safe.</li></ul></section>
 <section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/plainaudit &amp;&amp; python3 plainaudit.py ."><code>git clone https://github.com/draftbyte/plainaudit &amp;&amp; python3 plainaudit.py .</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
 <section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 plainaudit.py .
 plainaudit: wrote AUDIT_PACKET.md (review aid, not a security verdict;
 fill in the CHECKED section yourself)</code></pre></section>
-<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v0.1.0</span><span>2026-12-04 &middot; <a href="https://github.com/draftbyte/plainaudit/releases/tag/v0.1.0">release notes on GitHub</a></span></div></section>
 <p><a class="btn" href="https://github.com/draftbyte/plainaudit">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/plainaudit/issues">Issues</a></p>
 </div>
 <script>// DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
-// Without JS, all cards render and links work; with JS, filtering is instant.
+// (3) Mobile nav toggle (nav is fully usable without JS via CSS fallback? No:
+//     without JS the nav stays visible at all widths — the toggle only *adds*
+//     collapse behavior on small screens).
+// (4) Scroll reveal via IntersectionObserver; disabled under prefers-reduced-motion.
+// (5) Live command-center widget: fetches state.json, upgrades the static
+//     build-time fallback values; on any failure the static values remain.
 (function () {
   "use strict";
 
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- (1) category filter -------------------------------------------------
   var btns = document.querySelectorAll(".filter-btn");
   var cards = document.querySelectorAll(".card");
   if (btns.length && cards.length) {
@@ -63,6 +77,7 @@ fill in the CHECKED section yourself)</code></pre></section>
     });
   }
 
+  // ---- (2) copy-to-clipboard ------------------------------------------------
   document.querySelectorAll(".cmd[data-copy]").forEach(function (pre) {
     var btn = pre.querySelector(".copy-btn");
     if (!btn) return;
@@ -88,6 +103,96 @@ fill in the CHECKED section yourself)</code></pre></section>
       }
     });
   });
+
+  // ---- (3) mobile nav toggle -------------------------------------------------
+  var header = document.querySelector(".site-header");
+  var toggle = document.querySelector(".nav-toggle");
+  if (header && toggle) {
+    toggle.addEventListener("click", function () {
+      var open = header.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    header.querySelectorAll("nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        header.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("nav-open")) {
+        header.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  // ---- (4) scroll reveal ------------------------------------------------------
+  // Content is visible by default; hidden state only applies once JS marks the
+  // document (reveal-ready), so no-JS and reduced-motion users lose nothing.
+  var revealables = document.querySelectorAll(".reveal");
+  if (revealables.length && !reduceMotion && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    revealables.forEach(function (el) { io.observe(el); });
+    // safety sweep: anything already above/inside the viewport at init
+    // (anchor jumps, short pages) must never stay hidden
+    requestAnimationFrame(function () {
+      revealables.forEach(function (el) {
+        if (el.classList.contains("in")) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top < 0 || rect.top < window.innerHeight * 0.92) el.classList.add("in");
+      });
+    });
+  }
+
+  // ---- (5) live command-center widget ----------------------------------------
+  var widget = document.querySelector(".live-widget");
+  if (!widget) return;
+  var set = function (key, value) {
+    var el = widget.querySelector('[data-lw="' + key + '"]');
+    if (el) el.textContent = value;
+  };
+  var ageText = function (iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return "JUST NOW";
+    if (mins < 60) return mins + " MIN AGO";
+    if (mins < 1440) return Math.floor(mins / 60) + "H AGO";
+    return Math.floor(mins / 1440) + "D AGO";
+  };
+  var src = widget.getAttribute("data-src");
+  if (!src || !window.fetch) return;
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+  fetch(src, controller ? { signal: controller.signal } : {})
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (state) {
+      if (timer) clearTimeout(timer);
+      if (!state || !Array.isArray(state.repos)) return;
+      set("repos", String(state.repos.length));
+      var latest = null;
+      state.repos.forEach(function (r) {
+        var rel = r && r.releases && r.releases.latest;
+        if (rel && (!latest || (rel.published_at || "") > (latest.published_at || ""))) latest = rel;
+      });
+      if (latest && latest.tag_name) set("release", latest.tag_name);
+      if (state.generated_at) set("age", ageText(state.generated_at) || "SYNCED");
+      set("note", "Live from draftbyte command center state.json.");
+      widget.classList.add("is-live");
+    })
+    .catch(function () {
+      // graceful degradation: static build-time values stay on screen
+      set("note", "Live fetch unavailable — showing the build-time snapshot.");
+    });
 })();
 </script>
 </main>

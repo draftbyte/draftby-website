@@ -22,7 +22,8 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">D</span>DraftByte</a>
-    <nav aria-label="Main">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">MENU</button>
+    <nav id="site-nav" aria-label="Main">
       <a href="index.html" aria-current="page">Home</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
@@ -30,12 +31,21 @@
   </div>
 </header>
 <main id="content">
-<section class="hero container"><div class="hero-top"><span class="sticker sticker-lime tilt-l">SMALL TOOLS · BIG HONESTY</span><span class="sticker sticker-violet tilt-r">AI DRAFTS · HUMAN AUDIT</span><span class="sticker tilt-l">STATIC · NO TRACKING</span></div><h1 class="display">Small tools,<br><span class="hl">honestly</span> <span class="hl2">built.</span></h1><p class="lead">Small, offline, dependency-light tools. AI drafts, honest human audit.  Each project ships with a provenance record: what the AI drafted, what a human verified, and what remains unverified.</p><div class="hero-stats"><div class="stat-chip"><b>5</b><span>PROJECTS SHIPPED</span></div><div class="stat-chip"><b>$0</b><span>BUILD COST</span></div><div class="stat-chip"><b>0</b><span>TRACKERS · NO ANALYTICS</span></div><div class="stat-chip"><b>100%</b><span>OFFLINE-FIRST TOOLS</span></div></div></section><div class="marquee-band" aria-hidden="true"><div class="track"><span>BUILD</span><span class="g">◆</span><span>AUDIT</span><span class="g">◆</span><span>SHIP IT</span><span class="g">◆</span><span>VERIFY</span><span class="g">◆</span><span>NO TRACKERS</span><span class="g">◆</span><span>REPEAT</span><span class="g">◆</span><span>BUILD</span><span class="g">◆</span><span>AUDIT</span><span class="g">◆</span><span>SHIP IT</span><span class="g">◆</span><span>VERIFY</span><span class="g">◆</span><span>NO TRACKERS</span><span class="g">◆</span><span>REPEAT</span><span class="g">◆</span></div></div><section class="section container"><div class="section-head"><span class="no">01</span><h2>The Toolbox</h2><p class="section-sub">Every tool is a view of its repository — filter by category, click through for the full story.</p></div><div class="filter-bar" role="group" aria-label="Filter projects by category"><button class="filter-btn" type="button" data-cat="all" aria-pressed="true">All<span class="filter-count">5</span></button><button class="filter-btn" type="button" data-cat="CLI Tools" aria-pressed="false">CLI Tools<span class="filter-count">4</span></button><button class="filter-btn" type="button" data-cat="Web Templates" aria-pressed="false">Web Templates<span class="filter-count">1</span></button><button class="filter-btn" type="button" data-cat="Utilities" aria-pressed="false">Utilities<span class="filter-count">0</span></button></div><div class="grid"><article class="card" data-category="CLI Tools"><a class="card-link" href="projects/dbcheck.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">dbcheck</div><div class="card-repo">draftbyte/draftbyte</div></div></div><p class="card-desc">Small offline CLI tools: AI drafts, honest human audit. Self-reported provenance, checkable records.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span></div></a></article><article class="card" data-category="CLI Tools"><a class="card-link" href="projects/pocketbox.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">pocketbox</div><div class="card-repo">draftbyte/pocketbox</div></div></div><p class="card-desc">Read-only system snapshot for small machines: memory, disks, processes, ports, git context.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span></div></a></article><article class="card" data-category="CLI Tools"><a class="card-link" href="projects/plainaudit.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">plainaudit</div><div class="card-repo">draftbyte/plainaudit</div></div></div><p class="card-desc">Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span></div></a></article><article class="card" data-category="CLI Tools"><a class="card-link" href="projects/envsync.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.5-2.5 2.6-2.6z"/></svg></span><div><div class="card-name">envsync</div><div class="card-repo">draftbyte/envsync</div></div></div><p class="card-desc">Compare .env files and fail CI on drift. Zero dependencies, exact line numbers for malformed input.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span></div></a></article><article class="card" data-category="Web Templates"><a class="card-link" href="projects/starter-landing.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="10" x2="10" y2="20"/></svg></span><div><div class="card-name">starter-landing</div><div class="card-repo">draftbyte/starter-landing</div></div></div><p class="card-desc">Single-file landing page template: no build step, accessible, dark mode, deploy anywhere.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span></div></a></article></div></section><script>// DraftByte showcase — progressive enhancement only.
+<section class="hero container"><div class="hero-grid"><div class="hero-copy"><div class="hero-top"><span class="sticker sticker-lime tilt-l">SMALL TOOLS · BIG HONESTY</span><span class="sticker sticker-violet tilt-r">AI DRAFTS · HUMAN AUDIT</span><span class="sticker tilt-l">STATIC · NO TRACKING</span></div><h1 class="display">Small tools,<br><span class="hl">honestly</span> <span class="hl2">built.</span></h1><p class="lead">Small, offline, dependency-light tools. AI drafts, honest human audit.  Each project ships with a provenance record: what the AI drafted, what a human verified, and what remains unverified.</p><div class="hero-stats"><div class="stat-chip"><b>5</b><span>PROJECTS SHIPPED</span></div><div class="stat-chip"><b>$0</b><span>BUILD COST</span></div><div class="stat-chip"><b>0</b><span>TRACKERS · NO ANALYTICS</span></div><div class="stat-chip"><b>100%</b><span>OFFLINE-FIRST TOOLS</span></div></div></div><aside class="live-widget" data-src="https://draftbyte.github.io/command-center/data/state.json" aria-label="Live command center status"><div class="lw-head"><span class="lw-dot" aria-hidden="true"></span><span class="lw-title">LIVE &middot; COMMAND CENTER</span><span class="lw-age" data-lw="age">BUILD-TIME</span></div><dl class="lw-grid"><div class="lw-cell"><dt>REPOS TRACKED</dt><dd data-lw="repos">1</dd></div><div class="lw-cell"><dt>LATEST RELEASE</dt><dd data-lw="release">v1.0.0</dd></div><div class="lw-cell"><dt>STATE SYNCED</dt><dd data-lw="sync">2026-12-04</dd></div></dl><p class="lw-note" data-lw="note">Static snapshot from the build. JS upgrades this panel live; without network it stays honest.</p></aside></div></section><div class="marquee-band" aria-hidden="true"><div class="track"><span>BUILD</span><span class="g">◆</span><span>AUDIT</span><span class="g">◆</span><span>SHIP IT</span><span class="g">◆</span><span>VERIFY</span><span class="g">◆</span><span>NO TRACKERS</span><span class="g">◆</span><span>REPEAT</span><span class="g">◆</span><span>BUILD</span><span class="g">◆</span><span>AUDIT</span><span class="g">◆</span><span>SHIP IT</span><span class="g">◆</span><span>VERIFY</span><span class="g">◆</span><span>NO TRACKERS</span><span class="g">◆</span><span>REPEAT</span><span class="g">◆</span></div></div><section class="section container"><div class="section-head"><span class="no">01</span><h2>The Toolbox</h2><p class="section-sub">Every tool is a view of its repository — filter by category, click through for the full story.</p></div><div class="filter-bar" role="group" aria-label="Filter projects by category"><button class="filter-btn" type="button" data-cat="all" aria-pressed="true">All<span class="filter-count">5</span></button><button class="filter-btn" type="button" data-cat="CLI Tools" aria-pressed="false">CLI Tools<span class="filter-count">4</span></button><button class="filter-btn" type="button" data-cat="Web Templates" aria-pressed="false">Web Templates<span class="filter-count">1</span></button><button class="filter-btn" type="button" data-cat="Utilities" aria-pressed="false">Utilities<span class="filter-count">0</span></button></div><div class="grid"><article class="card reveal" data-category="CLI Tools"><a class="card-link" href="projects/dbcheck.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">dbcheck</div><div class="card-repo">draftbyte/draftbyte</div></div></div><p class="card-desc">dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.</p><div class="card-meta"><span class="badge status-released">released</span><span class="caption">Updated today</span><span class="caption">3 stars</span></div></a></article><article class="card reveal" data-category="CLI Tools"><a class="card-link" href="projects/pocketbox.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">pocketbox</div><div class="card-repo">draftbyte/pocketbox</div></div></div><p class="card-desc">Read-only system snapshot for small machines (VPS, Termux, containers): memory, disks, top processes, listening ports, git context. Stdlib-only, offline, JSON output for scripting.</p><div class="card-meta"><span class="badge status-released">released</span></div></a></article><article class="card reveal" data-category="CLI Tools"><a class="card-link" href="projects/plainaudit.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><div><div class="card-name">plainaudit</div><div class="card-repo">draftbyte/plainaudit</div></div></div><p class="card-desc">Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.</p><div class="card-meta"><span class="badge status-released">released</span></div></a></article><article class="card reveal" data-category="CLI Tools"><a class="card-link" href="projects/envsync.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.5-2.5 2.6-2.6z"/></svg></span><div><div class="card-name">envsync</div><div class="card-repo">draftbyte/envsync</div></div></div><p class="card-desc">Compare .env files and fail CI when they drift. Correct dotenv parsing (quotes, exports, multiline), exact file:line for malformed input, machine-readable reports. Zero dependencies.</p><div class="card-meta"><span class="badge status-released">released</span></div></a></article><article class="card reveal" data-category="Web Templates"><a class="card-link" href="projects/starter-landing.html"><div class="card-head"><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="10" x2="10" y2="20"/></svg></span><div><div class="card-name">starter-landing</div><div class="card-repo">draftbyte/starter-landing</div></div></div><p class="card-desc">Production-ready single-file landing page template: semantic HTML, WCAG AA, dark mode, design tokens at the top of the file, no build step, no framework, deploy anywhere.</p><div class="card-meta"><span class="badge status-released">released</span></div></a></article></div></section><section class="section container" id="lab"><div class="section-head"><span class="no">02</span><h2>The Lab</h2><p class="section-sub">Experiments and work-in-progress. Listed here on purpose: these are NOT shipped tools and are not presented as one.</p></div><div class="lab-grid"><article class="lab-card reveal"><div class="lab-head"><h3>dbcheck 0.2 schema</h3><span class="badge status-beta">exploring</span></div><p class="lab-blurb">Sketching a format 0.2.0 for provenance records — backwards-compatible schema evolution, richer evidence types. Nothing published yet.</p></article><article class="lab-card reveal"><div class="lab-head"><h3>pocketbox --watch</h3><span class="badge status-beta">exploring</span></div><p class="lab-blurb">Interval mode that diffs two snapshots (memory, ports, processes) and prints what changed. Open question: how small can the diff stay while staying honest about cumulative counters.</p></article><article class="lab-card reveal"><div class="lab-head"><h3>starter-landing variants</h3><span class="badge status-planned">planned</span></div><p class="lab-blurb">Three more single-file templates (docs page, changelog page, 404) in the same tokens-first style. Planned, not started — listed here so it cannot silently ship unfinished.</p></article></div></section><script>// DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
-// Without JS, all cards render and links work; with JS, filtering is instant.
+// (3) Mobile nav toggle (nav is fully usable without JS via CSS fallback? No:
+//     without JS the nav stays visible at all widths — the toggle only *adds*
+//     collapse behavior on small screens).
+// (4) Scroll reveal via IntersectionObserver; disabled under prefers-reduced-motion.
+// (5) Live command-center widget: fetches state.json, upgrades the static
+//     build-time fallback values; on any failure the static values remain.
 (function () {
   "use strict";
 
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- (1) category filter -------------------------------------------------
   var btns = document.querySelectorAll(".filter-btn");
   var cards = document.querySelectorAll(".card");
   if (btns.length && cards.length) {
@@ -53,6 +63,7 @@
     });
   }
 
+  // ---- (2) copy-to-clipboard ------------------------------------------------
   document.querySelectorAll(".cmd[data-copy]").forEach(function (pre) {
     var btn = pre.querySelector(".copy-btn");
     if (!btn) return;
@@ -78,6 +89,96 @@
       }
     });
   });
+
+  // ---- (3) mobile nav toggle -------------------------------------------------
+  var header = document.querySelector(".site-header");
+  var toggle = document.querySelector(".nav-toggle");
+  if (header && toggle) {
+    toggle.addEventListener("click", function () {
+      var open = header.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    header.querySelectorAll("nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        header.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("nav-open")) {
+        header.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  // ---- (4) scroll reveal ------------------------------------------------------
+  // Content is visible by default; hidden state only applies once JS marks the
+  // document (reveal-ready), so no-JS and reduced-motion users lose nothing.
+  var revealables = document.querySelectorAll(".reveal");
+  if (revealables.length && !reduceMotion && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    revealables.forEach(function (el) { io.observe(el); });
+    // safety sweep: anything already above/inside the viewport at init
+    // (anchor jumps, short pages) must never stay hidden
+    requestAnimationFrame(function () {
+      revealables.forEach(function (el) {
+        if (el.classList.contains("in")) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top < 0 || rect.top < window.innerHeight * 0.92) el.classList.add("in");
+      });
+    });
+  }
+
+  // ---- (5) live command-center widget ----------------------------------------
+  var widget = document.querySelector(".live-widget");
+  if (!widget) return;
+  var set = function (key, value) {
+    var el = widget.querySelector('[data-lw="' + key + '"]');
+    if (el) el.textContent = value;
+  };
+  var ageText = function (iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return "JUST NOW";
+    if (mins < 60) return mins + " MIN AGO";
+    if (mins < 1440) return Math.floor(mins / 60) + "H AGO";
+    return Math.floor(mins / 1440) + "D AGO";
+  };
+  var src = widget.getAttribute("data-src");
+  if (!src || !window.fetch) return;
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+  fetch(src, controller ? { signal: controller.signal } : {})
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (state) {
+      if (timer) clearTimeout(timer);
+      if (!state || !Array.isArray(state.repos)) return;
+      set("repos", String(state.repos.length));
+      var latest = null;
+      state.repos.forEach(function (r) {
+        var rel = r && r.releases && r.releases.latest;
+        if (rel && (!latest || (rel.published_at || "") > (latest.published_at || ""))) latest = rel;
+      });
+      if (latest && latest.tag_name) set("release", latest.tag_name);
+      if (state.generated_at) set("age", ageText(state.generated_at) || "SYNCED");
+      set("note", "Live from draftbyte command center state.json.");
+      widget.classList.add("is-live");
+    })
+    .catch(function () {
+      // graceful degradation: static build-time values stay on screen
+      set("note", "Live fetch unavailable — showing the build-time snapshot.");
+    });
 })();
 </script>
 </main>
