@@ -32,3 +32,72 @@ projects:
     notes:
       - Exit codes 0-5 map to diagnostics D1-D4 (schema, commit binding, evidence, privacy).
       - dbcheck checks only that a self-reported record is well-formed; it is not proof or certification.
+
+  - repo: draftbyte/pocketbox
+    name: pocketbox
+    category: CLI Tools
+    icon: terminal
+    status: released
+    install: git clone https://github.com/draftbyte/pocketbox && python3 pocketbox.py
+    description: >
+      Read-only system snapshot for small machines (VPS, Termux, containers):
+      memory, disks, top processes, listening ports, git context. Stdlib-only,
+      offline, JSON output for scripting.
+    demo: |
+      $ python3 pocketbox.py --compact
+      hostname hermes-wb | kernel 6.8.0-138-generic | uptime 2d 14h
+      load 0.28 0.21 0.13 | mem 7.4/2.4/5.1 GiB
+      ports: 0.0.0.0:22, 127.0.0.1:34223 (+4 more)
+    notes:
+      - CPU time is cumulative seconds, not instantaneous percent; documented honestly.
+
+  - repo: draftbyte/plainaudit
+    name: plainaudit
+    category: CLI Tools
+    icon: terminal
+    status: released
+    install: git clone https://github.com/draftbyte/plainaudit && python3 plainaudit.py .
+    description: >
+      Offline review aid: inventories a directory with hashes, quotes
+      risky-pattern lines (process execution, network, secret-looking strings)
+      and writes a CHECKED checklist the reviewer fills in. Not a security verdict.
+    demo: |
+      $ python3 plainaudit.py .
+      plainaudit: wrote AUDIT_PACKET.md (review aid, not a security verdict;
+      fill in the CHECKED section yourself)
+    notes:
+      - Findings are informational; the tool never claims code is safe.
+
+  - repo: draftbyte/envsync
+    name: envsync
+    category: CLI Tools
+    icon: wrench
+    status: released
+    install: git clone https://github.com/draftbyte/envsync && python3 envsync.py .env.example .env
+    description: >
+      Compare .env files and fail CI when they drift. Correct dotenv parsing
+      (quotes, exports, multiline), exact file:line for malformed input,
+      machine-readable reports. Zero dependencies.
+    demo: |
+      $ python3 envsync.py .env.example .env
+      envsync: drift found between .env.example and .env
+        MISSING  SMTP_HOST         in example, not in actual
+        1 finding(s)
+    notes:
+      - Exit 1 is the CI gate; parse errors exit 5 pointing at the exact line.
+
+  - repo: draftbyte/starter-landing
+    name: starter-landing
+    category: Web Templates
+    icon: layout
+    status: released
+    install: git clone https://github.com/draftbyte/starter-landing && cp starter-landing/index.html .
+    description: >
+      Production-ready single-file landing page template: semantic HTML,
+      WCAG AA, dark mode, design tokens at the top of the file, no build step,
+      no framework, deploy anywhere.
+    demo: |
+      $ cp index.html /var/www/yoursite/
+      $ # done — or push to GitHub Pages / Netlify / Cloudflare Pages
+    notes:
+      - All theming via CSS custom properties; see THEMING.md.
