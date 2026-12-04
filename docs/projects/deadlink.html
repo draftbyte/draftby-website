@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>deadlink — DraftByte</title>
-<meta name="description" content="Zero-dependency broken-link checker for Markdown and HTML, built for CI. Two-tier checking: a deterministic offline tier (relative file paths and in-file anchors) plus a best-effort external tier. Stdlib-only Python.">
+<meta name="description" content="Zero-dependency broken-link checker for Markdown/HTML, built for CI">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DraftByte">
 <meta property="og:title" content="deadlink — DraftByte">
-<meta property="og:description" content="Zero-dependency broken-link checker for Markdown and HTML, built for CI. Two-tier checking: a deterministic offline tier (relative file paths and in-file anchors) plus a best-effort external tier. Stdlib-only Python.">
+<meta property="og:description" content="Zero-dependency broken-link checker for Markdown/HTML, built for CI">
 <meta property="og:url" content="https://draftbyte.github.io/projects/deadlink.html">
 <link rel="canonical" href="https://draftbyte.github.io/projects/deadlink.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
@@ -35,11 +35,18 @@
 </header>
 <main id="content">
 <div class="proj-body container prose">
-<p class="lead">Zero-dependency broken-link checker for Markdown and HTML, built for CI. Two-tier checking: a deterministic offline tier (relative file paths and in-file anchors) plus a best-effort external tier. Stdlib-only Python.</p>
+<p class="lead">Zero-dependency broken-link checker for Markdown/HTML, built for CI</p>
+<section class="proj-section"><h2>Quickstart</h2><p class="caption">From the repository README, cached at build time.</p><p><b>A zero-dependency broken-link checker for Markdown and HTML, built for CI.</b></p>
+<p><code>deadlink</code> scans a path recursively for <code>*.md</code> / <code>*.html</code> files, extracts every
+link — external URLs, relative file paths, in-file anchors — and validates them
+in two tiers. It is a single import of the Python standard library: no Node, no
+Rust toolchain, no <code>pip install</code>. Drop it in any repo with Python 3.9+ and use
+it as a CI gate.</p></section>
 <section class="proj-section"><h2>Notes</h2><ul><li>{&#x27;Exit-code contract for CI&#x27;: &#x27;0 clean, 1 broken links, 2 usage error.&#x27;}</li><li>The offline tier never opens a socket, so it has zero network flakiness.</li></ul></section>
 <section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/deadlink &amp;&amp; python3 deadlink/src/deadlink.py docs/ --offline"><code>git clone https://github.com/draftbyte/deadlink &amp;&amp; python3 deadlink/src/deadlink.py docs/ --offline</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
 <section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 src/deadlink.py docs/ --offline
 deadlink: 19 link(s) checked — all OK (offline tier)</code></pre></section>
+<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v0.1.0</span><span>2026-12-04 &middot; <a href="https://github.com/draftbyte/deadlink/releases/tag/v0.1.0">release notes on GitHub</a></span></div></section>
 <p><a class="btn" href="https://github.com/draftbyte/deadlink">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/deadlink/issues">Issues</a></p>
 </div><script>// DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
