@@ -97,7 +97,8 @@ class TestBuildPages(unittest.TestCase):
         self.assertIn("og:description", html)
         self.assertIn('name="description"', html)
         self.assertIn("rel=\"icon\" href=\"data:image/svg+xml", html)
-        self.assertIn("prefers-color-scheme", read(self.out, "style.css"))
+        self.assertIn("prefers-color-scheme", read(self.out, "tokens.css"))
+        self.assertIn("[data-theme=\"dark\"]", read(self.out, "tokens.css"))
 
     def test_project_page_content(self):
         html = read(self.out, "projects/dbcheck.html")
@@ -313,11 +314,137 @@ class TestLedgerConcept(unittest.TestCase):
         self.assertIn(".nav-close", css)
         self.assertIn("nav-locked", css)
         self.assertIn("prefers-reduced-motion", css)
-        self.assertIn("prefers-color-scheme", css)
+        self.assertIn("prefers-color-scheme", read(self.out, "tokens.css"))
+
+
+class TestDesignSystemV2(unittest.TestCase):
+    """Design System v2 compliance (DESIGN_SYSTEM.md §10): tokens-first
+    stylesheets, fluid type, Ink Night dark theme, polish layer. Data-driven:
+    every check derives from the built docs/ output, not hand-copied values."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, _ = build_to_tmp(cls.site)
+        cls.tokens = read(cls.out, "tokens.css")
+        cls.css = read(cls.out, "style.css")
+        cls.base = (SITE_DIR / "templates" / "base.html").read_text(encoding="utf-8")
+        cls.index = read(cls.out, "index.html")
+
+    def test_no_raw_hex_outside_tokens_css(self):
+        """Acceptance §10.1: zero raw hex in components/styles except tokens.css."""
+        for name, text in (("style.css", self.css), ("index.html", self.index),
+                           ("projects.html", read(self.out, "projects.html")),
+                           ("about.html", read(self.out, "about.html")),
+                           ("projects/dbcheck.html", read(self.out, "projects/dbcheck.html"))):
+            hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", text)
+            self.assertEqual(hexes, [], "%s has raw hexes: %s" % (name, hexes))
+        # tokens.css must actually define the palette (the only legal hex home)
+        self.assertIn("#faf6ed", self.tokens)
+        self.assertIn("#141310", self.tokens)
+
+    def test_no_px_font_sizes(self):
+        """Acceptance §10.2: all font-size declarations use --text-* tokens."""
+        offenders = re.findall(r"font-size\s*:\s*[^;]*\d+(?:\.\d+)?px[^;]*;", self.css)
+        self.assertEqual(offenders, [], offenders)
+        for name, text in (("style.css", self.css), ("tokens.css", self.tokens)):
+            for decl in re.findall(r"font-size\s*:\s*([^;]+);", text):
+                d = decl.strip()
+                self.assertTrue(
+                    d.startswith("var(--text-") or d == "100%",  # 100% = user-zoom-safe root
+                    "%s font-size not tokenized: %s" % (name, decl))
+        # fluid clamp() scale with rem min/max
+        for tok in ("--text-xs", "--text-sm", "--text-base", "--text-lg",
+                    "--text-xl", "--text-2xl", "--text-display", "--text-hero"):
+            m = re.search(re.escape(tok) + r"\s*:\s*clamp\(([^)]+)\)", self.tokens)
+            self.assertIsNotNone(m, tok)
+            self.assertIn("rem", m.group(1), tok)
+            self.assertIn("vw", m.group(1), tok)
+
+    def test_dark_theme_mechanism(self):
+        """§10.3: attribute override + system default + FOUC-safe + toggle."""
+        tokens = self.tokens
+        self.assertIn('[data-theme="dark"]', tokens)
+        self.assertIn("@media (prefers-color-scheme: dark)", tokens)
+        self.assertIn(':root:not([data-theme="light"])', tokens)
+        # Ink Night palette values
+        for hex_ in ("#141310", "#1d1b16", "#26231d", "#efe9dd", "#b3ac9e",
+                     "#a08bff", "#ff7a5c"):
+            self.assertIn(hex_, tokens)
+        # FOUC: inline head script sets data-theme before paint; visibility guard
+        self.assertIn("data-theme", self.base)
+        self.assertIn("localStorage.getItem", self.base)
+        self.assertIn("prefers-color-scheme", self.base)
+        self.assertLess(self.base.index("<script>"), self.base.index("tokens.css"))
+        self.assertIn("html { visibility: hidden; }", self.css)
+        self.assertIn("noscript", self.base)
+        # toggle button + persistence logic
+        self.assertIn("data-theme-toggle", self.base)
+        self.assertIn("db-theme",
+                      (SITE_DIR / "templates" / "enhance.js").read_text(encoding="utf-8"))
+        self.assertIn("theme-toggle", self.css)
+
+    def test_role_tokens_and_error_grades(self):
+        """Role-based color; error TEXT grade #c43617; #e8452c demoted to fill only."""
+        for tok in ("--bg", "--surface", "--surface-2", "--ink", "--ink-muted",
+                    "--accent", "--accent-ink", "--border", "--focus",
+                    "--selection-bg", "--error", "--warn", "--ok", "--shadow-color"):
+            self.assertRegex(self.tokens, r"%s\s*:" % re.escape(tok))
+        self.assertIn("#c43617", self.tokens)  # error text grade
+        fill_lines = [ln for ln in self.tokens.splitlines() if "#e8452c" in ln]
+        self.assertTrue(fill_lines and all("fill" in ln for ln in fill_lines))
+        # components never reference primitives directly
+        for prim in ("var(--paper)", "var(--white)", "var(--violet-text)"):
+            self.assertNotIn(prim, self.css)
+
+    def test_polish_layer(self):
+        """§10.5–6: focus ring, selection, scrollbar, caps tracking, balance, tabular-nums."""
+        self.assertRegex(self.css, r":focus-visible[^}]*outline:\s*3px solid var\(--focus\)")
+        self.assertRegex(self.css, r":focus-visible[^}]*outline-offset:\s*3px")
+        self.assertIn("::selection", self.css)
+        self.assertIn("::-webkit-scrollbar", self.css)
+        self.assertIn("scrollbar-color", self.css)
+        self.assertIn("text-wrap: balance", self.css)
+        self.assertIn("font-variant-numeric: tabular-nums", self.css)
+        # letter-spacing: only the 4 tracking tokens (plus explicit 0 resets)
+        allowed = {"var(--track-caps)", "var(--track-caps-wide)",
+                   "var(--track-heading)", "var(--track-display)"}
+        for decl in re.findall(r"letter-spacing\s*:\s*([^;]+);", self.css):
+            d = decl.strip()
+            self.assertTrue(d in allowed or float(d) == 0.0,
+                            "non-token letter-spacing: " + d)
+        # 12 hand-tuned trackings collapsed into 4 tokens
+        self.assertEqual(len(set(re.findall(r"--track-[a-z-]+\s*:", self.tokens))), 4)
+        # no Space Grotesk 500 in the font request (audit gap #10)
+        self.assertNotIn("Space+Grotesk:wght@400;500", self.base)
+        self.assertIn("Space+Grotesk:wght@400;700", self.base)
+
+    def test_spacing_shadow_motion_scales(self):
+        for i in range(1, 10):
+            self.assertRegex(self.tokens, r"--space-%d\s*:" % i)
+        for tok in ("--shadow-sm", "--shadow-md", "--shadow-lg", "--dur-fast",
+                    "--dur", "--ease", "--radius", "--radius-sm", "--radius-pill"):
+            self.assertRegex(self.tokens, r"%s\s*:" % re.escape(tok))
+        self.assertRegex(self.tokens, r"--shadow-sm\s*:\s*3px 3px 0 var\(--shadow-color\)")
+        # prefers-reduced-motion still honored
+        self.assertIn("prefers-reduced-motion", self.css)
+
+    def test_pages_link_tokens_before_style(self):
+        for name in ("index.html", "about.html", "contact.html", "projects.html",
+                     "projects/dbcheck.html"):
+            html = read(self.out, name)
+            self.assertLess(html.index("tokens.css"), html.index("style.css"), name)
+
+    def test_hero_uses_text_hero_token(self):
+        self.assertIn("font-size: var(--text-hero)", self.css)
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
 class TestAllProjectsPage(unittest.TestCase):
-    """/projects: compact index of ALL projects + recorded terminal demos."""
+    """..."""
     @classmethod
     def setUpClass(cls):
         cls.site = make_site()

@@ -4,17 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plainaudit — DraftByte</title>
-<meta name="description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta name="description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DraftByte">
 <meta property="og:title" content="plainaudit — DraftByte">
-<meta property="og:description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta property="og:description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:url" content="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="canonical" href="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
+<script>
+/* FOUC guard: resolve and set data-theme BEFORE any paint. Stored user
+   override wins; otherwise the system preference. Always sets the attribute
+   so the CSS visibility guard can release the first paint. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("db-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<noscript><style>html { visibility: visible !important; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -32,11 +48,12 @@
       <a class="nav-github" href="https://github.com/draftbyte">GITHUB &nearr;</a>
       <p class="nav-foot" aria-hidden="true">DRAFTBYTE &middot; SMALL TOOLS &middot; BIG HONESTY</p>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">DARK MODE</button>
   </div>
 </header>
 <main id="content">
 <div class="proj-body container prose">
-<p class="lead">Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.</p>
+<p class="lead">Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.</p>
 <section class="proj-section"><h2>Quickstart</h2><p class="caption">From the repository README, cached at build time.</p><p>A single-file Python CLI that reads a directory and writes an <code>AUDIT_PACKET.md</code>
 review aid: a file inventory with sha256 hashes, lines matching a small
 auditable pattern list, an import table, and a blank <code>CHECKED</code> section a human
@@ -47,7 +64,6 @@ fills in by hand.</p>
 <section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 plainaudit.py .
 plainaudit: wrote AUDIT_PACKET.md (review aid, not a security verdict;
 fill in the CHECKED section yourself)</code></pre></section>
-<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v0.1.0</span><span>2026-12-04 &middot; <a href="https://github.com/draftbyte/plainaudit/releases/tag/v0.1.0">release notes on GitHub</a></span></div></section>
 <p><a class="btn" href="https://github.com/draftbyte/plainaudit">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/plainaudit/issues">Issues</a></p>
 </div><script>// DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
@@ -280,6 +296,26 @@ fill in the CHECKED section yourself)</code></pre></section>
         replay.hidden = true;
         start();
       });
+    });
+  }
+
+  // ---- (6) theme toggle: manual light/dark, persisted to localStorage ------
+  // The head script resolves the initial theme (stored override, else system
+  // preference) and sets data-theme before first paint — no flash.
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    var syncThemeBtn = function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+      themeBtn.textContent = dark ? "LIGHT MODE" : "DARK MODE";
+    };
+    syncThemeBtn();
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      var next = dark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("db-theme", next); } catch (e) {}
+      syncThemeBtn();
     });
   }
 

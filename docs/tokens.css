@@ -1,0 +1,192 @@
+/* ===========================================================================
+   DraftByte Design System v2 — tokens.css
+   "Refined Brutalism" — single source of truth. Sections:
+     1. Primitives   2. Role tokens   3. Dark theme "Ink Night"
+     4. Product signature   5. Type / spacing / elevation / motion scales
+   Components reference ONLY role/scale tokens (var(--...)), never raw hexes.
+   All dark pairs WCAG-verified per DESIGN_SYSTEM.md §5–6.
+   =========================================================================== */
+
+/* ---- 1. Primitives (raw palette; components never reference these) ---- */
+:root {
+  --paper: #faf6ed;
+  --white: #ffffff;
+  --paper-2: #f1ebdd;
+  --ink-raw: #191713;
+  --ink-muted-raw: #5c564b;
+  --violet: #6c4df6;
+  --violet-text: #5a3de0;   /* violet as TEXT on paper: 6.1:1 (fill violet is 4.8) */
+  --lime: #d8f34e;
+  --tangerine: #ff8a3d;
+  --pink: #ff6b9a;
+  --error-raw: #c43617;     /* error TEXT grade (5.0:1); #e8452c demoted to fill/border only */
+  --warn-raw: #8a5a00;
+  --ok-raw: #1e6b34;
+  --night-bg: #141310;      /* Ink Night ground — warm near-black, never #000 */
+  --night-surface: #1d1b16;
+  --night-surface-2: #26231d;
+  --night-ink: #efe9dd;
+  --night-ink-muted: #b3ac9e;
+  --night-border: #3a362c;
+  --night-violet: #a08bff;
+  --night-tangerine: #ff9d5c;
+  --night-pink: #ff8fb0;
+  --night-error: #ff7a5c;
+}
+
+/* ---- 2. Role tokens (light / paper theme — components read ONLY these) -- */
+:root {
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-2: var(--paper-2);
+  --ink: var(--ink-raw);
+  --ink-muted: var(--ink-muted-raw);
+  --accent: var(--violet);
+  --accent-text: var(--violet-text);  /* links / violet-as-text on paper */
+  --accent-ink: var(--white);         /* label on violet fill (5.2:1) */
+  --highlight: var(--lime);           /* highlighter — fill only, never text on paper */
+  --fill-ink: var(--ink-raw);         /* label ink on LIGHT accent fills */
+  --warn: var(--warn-raw);
+  --warn-fill: var(--tangerine);      /* warning FILL (labels use --fill-ink) */
+  --ok: var(--ok-raw);
+  --error: var(--error-raw);
+  --error-fill: #e8452c;              /* fill/border only — fails as text */
+  --border: var(--ink-raw);
+  --border-soft: rgb(25 23 19 / 14%);
+  --focus: var(--violet);
+  --selection-bg: var(--violet);
+  --selection-ink: var(--paper);
+  --shadow-color: var(--ink-raw);
+  --scrim-ink: rgb(250 246 237);      /* text/border tints on ink bands (rgb form for alpha) */
+  --band-bg: var(--ink-raw);          /* ink bands stay DARK in both themes */
+  --band-ink: var(--paper);
+}
+
+/* ---- 3. Dark theme "Ink Night" — designed palette, not an inversion ---- */
+/* Manual override wins; otherwise the system preference applies. The inline
+   FOUC script in base.html always resolves and sets data-theme before paint. */
+[data-theme="dark"] {
+  --bg: var(--night-bg);
+  --surface: var(--night-surface);   /* surfaces lighten as they rise */
+  --surface-2: var(--night-surface-2);
+  --ink: var(--night-ink);
+  --ink-muted: var(--night-ink-muted);
+  --accent: var(--night-violet);
+  --accent-text: var(--night-violet);  /* 6.8:1 on dark */
+  --accent-ink: var(--night-bg);       /* label on lightened violet fill (6.8:1) */
+  --highlight: var(--lime);            /* already light — unchanged */
+  --warn: var(--night-tangerine);
+  --ok: var(--lime);
+  --error: var(--night-error);
+  --error-fill: var(--night-error);
+  --border: var(--ink);                /* primary borders stay ink */
+  --border-soft: var(--night-border);
+  --focus: var(--lime);
+  --selection-bg: var(--night-violet);
+  --selection-ink: var(--night-bg);
+  --shadow-color: rgb(0 0 0 / 60%);    /* hard shadows persist in dark */
+  --band-bg: var(--night-bg);
+  --band-ink: var(--night-ink);
+  --scrim-ink: rgb(239 233 221);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--night-bg);
+    --surface: var(--night-surface);
+    --surface-2: var(--night-surface-2);
+    --ink: var(--night-ink);
+    --ink-muted: var(--night-ink-muted);
+    --accent: var(--night-violet);
+    --accent-text: var(--night-violet);
+    --accent-ink: var(--night-bg);
+    --highlight: var(--lime);
+    --fill-ink: var(--night-bg);
+    --warn: var(--night-tangerine);
+    --warn-fill: var(--night-tangerine);
+    --ok: var(--lime);
+    --error: var(--night-error);
+    --error-fill: var(--night-error);
+    --border: var(--ink);
+    --border-soft: var(--night-border);
+    --focus: var(--lime);
+    --selection-bg: var(--night-violet);
+    --selection-ink: var(--night-bg);
+    --shadow-color: rgb(0 0 0 / 60%);
+    --band-bg: var(--night-bg);
+    --band-ink: var(--night-ink);
+    --scrim-ink: rgb(239 233 221);
+  }
+}
+
+/* ---- 4. Product signature: draftby-website = violet (the family face) ---- */
+:root {
+  --font-display: 'Archivo Black', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  /* Terminal / demo panels: always-dark ink surface, shared by both themes */
+  --term-bg: var(--night-bg);
+  --term-ink: var(--night-ink);
+  --term-muted: #8d887f;               /* 5.4:1 on term-bg */
+  --term-ok: var(--lime);              /* 14.9:1 */
+  --term-warn: var(--night-tangerine); /* 9.1:1 */
+  --term-err: var(--night-error);      /* 7.3:1 */
+
+  --header-h: 64px;
+}
+
+/* ---- 5. Scales ---- */
+:root {
+  /* Type: Major Third (1.25), fluid clamp(), min/max in rem (360→1200px) */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.14vw, 0.84rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-lg: clamp(1.25rem, 1.14rem + 0.55vw, 1.5rem);
+  --text-xl: clamp(1.563rem, 1.36rem + 1.01vw, 2rem);
+  --text-2xl: clamp(1.953rem, 1.6rem + 1.76vw, 2.75rem);
+  --text-display: clamp(2.44rem, 1.75rem + 3.45vw, 4.5rem);
+  --text-hero: clamp(2.93rem, 1.6rem + 6.64vw, 6.75rem);
+  --text-ghost: clamp(7.5rem, 6.85rem + 15vw, 15rem); /* decorative section numerals */
+
+  --leading-display: 0.95;
+  --leading-tight: 1.15;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+
+  /* Letter-spacing: caps always positive (0.08–0.12em); display negative */
+  --track-caps: 0.08em;
+  --track-caps-wide: 0.12em;
+  --track-heading: -0.01em;
+  --track-display: -0.02em;
+
+  /* Spacing: 8px grid (half-step 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 160px;
+  --space-12: 224px;
+
+  /* Borders & radius */
+  --border-thin: 1px;
+  --border-w: 2px;
+  --border-thick: 3px;
+  --radius: 0;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  /* Elevation: hard, offset, no blur. Hover grows one step. */
+  --shadow-sm: 3px 3px 0 var(--shadow-color);
+  --shadow-md: 4px 4px 0 var(--shadow-color);
+  --shadow-lg: 8px 8px 0 var(--shadow-color);
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+}

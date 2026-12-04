@@ -864,6 +864,7 @@ def build(site, snapshot, out_dir, readmes=None):
         encoding="utf-8")
     (out / "about.html").write_text(about_html(site), encoding="utf-8")
     (out / "contact.html").write_text(contact_html(site), encoding="utf-8")
+    (out / "tokens.css").write_text(load_template("tokens.css"), encoding="utf-8")
     (out / "style.css").write_text(load_template("style.css"), encoding="utf-8")
     demos_src = SITE_DIR / "data" / "demos.json"
     if demos_src.exists():

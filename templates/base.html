@@ -12,9 +12,25 @@
 <meta property="og:url" content="%(canonical)s">
 <link rel="canonical" href="%(canonical)s">
 <link rel="icon" href="%(favicon)s">
+<script>
+/* FOUC guard: resolve and set data-theme BEFORE any paint. Stored user
+   override wins; otherwise the system preference. Always sets the attribute
+   so the CSS visibility guard can release the first paint. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("db-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<noscript><style>html { visibility: visible !important; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="%(root)stokens.css">
 <link rel="stylesheet" href="%(root)sstyle.css">
 </head>
 <body>
@@ -29,6 +45,7 @@
       <a class="nav-github" href="https://github.com/draftbyte">GITHUB &nearr;</a>
       <p class="nav-foot" aria-hidden="true">DRAFTBYTE &middot; SMALL TOOLS &middot; BIG HONESTY</p>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">DARK MODE</button>
   </div>
 </header>
 <main id="content">

@@ -232,6 +232,26 @@
     });
   }
 
+  // ---- (6) theme toggle: manual light/dark, persisted to localStorage ------
+  // The head script resolves the initial theme (stored override, else system
+  // preference) and sets data-theme before first paint — no flash.
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    var syncThemeBtn = function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+      themeBtn.textContent = dark ? "LIGHT MODE" : "DARK MODE";
+    };
+    syncThemeBtn();
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      var next = dark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("db-theme", next); } catch (e) {}
+      syncThemeBtn();
+    });
+  }
+
   // ---- (5) live command-center widget ----------------------------------------
   var widget = document.querySelector(".live-widget");
   if (!widget) return;
