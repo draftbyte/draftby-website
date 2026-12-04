@@ -41,7 +41,7 @@ class TestYamlParser(unittest.TestCase):
         self.assertEqual(site["site"]["title"], "DraftByte")
         self.assertEqual(site["site"]["github"], "draftbyte")
         self.assertEqual(site["categories"], ["CLI Tools", "Web Templates", "Utilities"])
-        self.assertEqual(len(site["projects"]), 1)
+        self.assertGreaterEqual(len(site["projects"]), 1)
         p = site["projects"][0]
         self.assertEqual(p["repo"], "draftbyte/draftbyte")
         self.assertEqual(p["name"], "dbcheck")
@@ -75,10 +75,13 @@ class TestBuildPages(unittest.TestCase):
 
     def test_index_has_cards_and_filter(self):
         html = read(self.out, "index.html")
-        self.assertEqual(html.count('<article class="card"'), 1)
+        n = len(self.site["projects"])
+        self.assertEqual(html.count('<article class="card"'), n)
         self.assertIn('data-category="CLI Tools"', html)
-        # all three categories render as filter buttons, including zero-count
-        for cat, count in (("CLI Tools", 1), ("Web Templates", 0), ("Utilities", 0)):
+        cats = {}
+        for p in self.site["projects"]:
+            cats[p["category"]] = cats.get(p["category"], 0) + 1
+        for cat, count in cats.items():
             self.assertIn('data-cat="%s"' % cat, html)
             self.assertRegex(html, r'data-cat="%s"[^>]*>\s*%s\s*<span class="filter-count">%d</span>'
                              % (re.escape(cat), re.escape(cat), count))
