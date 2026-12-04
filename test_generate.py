@@ -76,7 +76,7 @@ class TestBuildPages(unittest.TestCase):
     def test_index_has_cards_and_filter(self):
         html = read(self.out, "index.html")
         n = len(self.site["projects"])
-        self.assertEqual(html.count('<article class="card reveal"'), n)
+        self.assertEqual(html.count('<article class="card reveal ledger-row"'), n)
         self.assertIn('data-category="CLI Tools"', html)
         cats = {}
         for p in self.site["projects"]:
@@ -259,6 +259,59 @@ class TestMobileNav(unittest.TestCase):
         self.assertIn(".nav-toggle", css)
         self.assertIn(".site-header.nav-open nav", css)
         self.assertRegex(css, r"@media \(max-width: 640px\)[\s\S]*\.site-header\.nav-open nav")
+
+
+class TestLedgerConcept(unittest.TestCase):
+    """v3 concept: numbered ledger rows with rubber-stamp statuses, stats
+    ticker, sticky section index, and the full-screen overlay nav markup."""
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, _ = build_to_tmp(cls.site)
+
+    def test_ledger_row_per_project_with_stamp(self):
+        html = read(self.out, "index.html")
+        for i, p in enumerate(self.site["projects"], 1):
+            self.assertIn('<article class="card reveal ledger-row" data-category="%s">'
+                          % p.get("category", "Utilities"), html)
+            self.assertIn('<span class="row-no" aria-hidden="true">%02d</span>' % i, html)
+            stamp = "SHIPPED" if (p.get("status") or "draft").lower() == "released" else "WIP"
+            self.assertIn('">%s</span>' % stamp, html)
+        self.assertIn("ledger-list", html)
+
+    def test_ticker_strip_uses_real_build_stats(self):
+        html = read(self.out, "index.html")
+        n = len(self.site["projects"])
+        self.assertIn("%d ENTRIES SHIPPED" % n, html)
+        self.assertIn("ticker-band", html)
+        self.assertNotIn("SHIP IT", html)  # decorative v2 marquee is gone
+
+    def test_section_index_present_with_anchors(self):
+        html = read(self.out, "index.html")
+        self.assertIn('class="section-index"', html)
+        self.assertIn('id="toolbox"', html)
+        self.assertIn('id="lab"', html)
+        self.assertIn('href="#toolbox"', html)
+
+    def test_terminal_widget_markup(self):
+        html = read(self.out, "index.html")
+        self.assertIn("LEDGER://LIVE-FEED", html)
+        self.assertIn("lw-cursor", html)
+        self.assertIn("$ repos --count", html)
+
+    def test_overlay_nav_markup(self):
+        for name in ("index.html", "about.html", "projects/dbcheck.html"):
+            html = read(self.out, name)
+            self.assertIn("nav-close", html)
+            self.assertIn('aria-label="Close menu"', html)
+
+    def test_overlay_css_and_reduced_motion(self):
+        css = read(self.out, "style.css")
+        self.assertIn(".js .site-header.nav-open nav", css)
+        self.assertIn(".nav-close", css)
+        self.assertIn("nav-locked", css)
+        self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("prefers-color-scheme", css)
 
 
 class TestEscaping(unittest.TestCase):

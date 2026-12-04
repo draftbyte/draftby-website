@@ -1,13 +1,14 @@
 // DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
-// (3) Mobile nav toggle (nav is fully usable without JS via CSS fallback? No:
-//     without JS the nav stays visible at all widths — the toggle only *adds*
-//     collapse behavior on small screens).
+// (3) Mobile nav: full-screen overlay menu (staggered slide-in, focus trap,
+//     ESC/backdrop close). Without JS the inline nav stays visible.
 // (4) Scroll reveal via IntersectionObserver; disabled under prefers-reduced-motion.
 // (5) Live command-center widget: fetches state.json, upgrades the static
 //     build-time fallback values; on any failure the static values remain.
 (function () {
   "use strict";
+  // mark JS availability for CSS (overlay nav hides the inline nav only when JS works)
+  document.documentElement.classList.add("js");
 
   var reduceMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,27 +58,80 @@
     });
   });
 
-  // ---- (3) mobile nav toggle -------------------------------------------------
+  // ---- (3) mobile nav: full-screen ledger overlay ---------------------------
+  // Without JS the nav stays visible in the header (progressive enhancement:
+  // the toggle only *adds* the overlay behavior on small screens).
   var header = document.querySelector(".site-header");
   var toggle = document.querySelector(".nav-toggle");
   if (header && toggle) {
+    var nav = header.querySelector("#site-nav");
+    var closeBtn = nav ? nav.querySelector(".nav-close") : null;
+    var focusablesIn = function () {
+      return nav ? Array.prototype.filter.call(
+        nav.querySelectorAll("a[href], button"),
+        function (el) { return el.offsetParent !== null; }) : [];
+    };
+    var openNav = function () {
+      header.classList.add("nav-open");
+      toggle.setAttribute("aria-expanded", "true");
+      document.body.classList.add("nav-locked");
+      // keep background content out of tab order while the overlay is open
+      document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = true; });
+      // focus after the visibility transition has begun (2 frames)
+      if (closeBtn) requestAnimationFrame(function () {
+        requestAnimationFrame(function () { closeBtn.focus(); });
+      });
+    };
+    var closeNav = function (refocus) {
+      header.classList.remove("nav-open");
+      toggle.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("nav-locked");
+      document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = false; });
+      if (refocus !== false) toggle.focus();
+    };
     toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("nav-open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (header.classList.contains("nav-open")) closeNav(); else openNav();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", function () { closeNav(); });
+    // backdrop close: the overlay itself fills the screen, so a click that
+    // lands on the nav element (not one of its controls) counts as a backdrop
+    if (nav) nav.addEventListener("click", function (e) {
+      if (e.target === nav) closeNav();
     });
     header.querySelectorAll("nav a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        header.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", function () { closeNav(false); });
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && header.classList.contains("nav-open")) {
-        header.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.focus();
+      if (!header.classList.contains("nav-open")) return;
+      if (e.key === "Escape") { closeNav(); return; }
+      if (e.key === "Tab" && nav) {
+        // focus trap inside the overlay
+        var items = focusablesIn();
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
+  }
+
+  // ---- (3b) section-index scroll spy (home page, desktop rail) ---------------
+  var siLinks = document.querySelectorAll(".section-index a[data-si]");
+  var siTargets = [];
+  siLinks.forEach(function (a) {
+    var t = document.getElementById(a.getAttribute("data-si"));
+    if (t) siTargets.push([t, a]);
+  });
+  if (siTargets.length && "IntersectionObserver" in window && !reduceMotion) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        siLinks.forEach(function (a) { a.classList.remove("is-current"); });
+        var hit = siTargets.filter(function (p) { return p[0] === en.target; })[0];
+        if (hit) hit[1].classList.add("is-current");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    siTargets.forEach(function (p) { spy.observe(p[0]); });
   }
 
   // ---- (4) scroll reveal ------------------------------------------------------
