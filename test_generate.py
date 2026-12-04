@@ -89,7 +89,9 @@ class TestBuildPages(unittest.TestCase):
 
     def test_index_hero_and_meta(self):
         html = read(self.out, "index.html")
-        self.assertIn("honestly built", html)
+        self.assertIn("honestly", html)
+        self.assertIn('class="hl"', html)   # neo-brutalist hero highlight block
+        self.assertIn("hero-stats", html)   # honest stat strip
         self.assertIn('rel="canonical"', html)
         self.assertIn("og:title", html)
         self.assertIn("og:description", html)

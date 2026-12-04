@@ -414,20 +414,48 @@ def index_html(projects, snapshot, site, categories=CATEGORIES):
         cards = ['<p class="muted">No projects yet — the first release is on its way.</p>']
 
     tagline = (site.get("site") or {}).get("tagline", "")
+    n = len(projects)
+    stats = (
+        '<div class="hero-stats">'
+        '<div class="stat-chip"><b>%d</b><span>PROJECTS SHIPPED</span></div>'
+        '<div class="stat-chip"><b>$0</b><span>BUILD COST</span></div>'
+        '<div class="stat-chip"><b>0</b><span>TRACKERS · NO ANALYTICS</span></div>'
+        '<div class="stat-chip"><b>100%%</b><span>OFFLINE-FIRST TOOLS</span></div>'
+        "</div>"
+    ) % n
     body = (
         '<section class="hero container">'
-        '<p class="eyebrow">DraftByte &middot; project showcase</p>'
-        '<h1 class="display">Small tools,<br>honestly built.</h1>'
+        '<div class="hero-top">'
+        '<span class="sticker sticker-lime tilt-l">SMALL TOOLS · BIG HONESTY</span>'
+        '<span class="sticker sticker-violet tilt-r">AI DRAFTS · HUMAN AUDIT</span>'
+        '<span class="sticker tilt-l">STATIC · NO TRACKING</span>'
+        "</div>"
+        '<h1 class="display">Small tools,<br>'
+        '<span class="hl">honestly</span> <span class="hl2">built.</span></h1>'
         '<p class="lead">%s Each project ships with a provenance record: what the AI '
         "drafted, what a human verified, and what remains unverified.</p>"
+        "%s"
         "</section>"
-        '<hr class="rule">'
+        '<div class="marquee-band" aria-hidden="true">'
+        '<div class="track">'
+        "<span>BUILD</span><span class=\"g\">◆</span><span>AUDIT</span><span class=\"g\">◆</span>"
+        "<span>SHIP IT</span><span class=\"g\">◆</span><span>VERIFY</span><span class=\"g\">◆</span>"
+        "<span>NO TRACKERS</span><span class=\"g\">◆</span><span>REPEAT</span><span class=\"g\">◆</span>"
+        "<span>BUILD</span><span class=\"g\">◆</span><span>AUDIT</span><span class=\"g\">◆</span>"
+        "<span>SHIP IT</span><span class=\"g\">◆</span><span>VERIFY</span><span class=\"g\">◆</span>"
+        "<span>NO TRACKERS</span><span class=\"g\">◆</span><span>REPEAT</span><span class=\"g\">◆</span>"
+        "</div></div>"
         '<section class="section container">'
+        '<div class="section-head">'
+        '<span class="no">01</span>'
+        "<h2>The Toolbox</h2>"
+        '<p class="section-sub">Every tool is a view of its repository — filter by category, click through for the full story.</p>'
+        "</div>"
         '<div class="filter-bar" role="group" aria-label="Filter projects by category">%s</div>'
         '<div class="grid">%s</div>'
         "</section>"
         '<script>%s</script>'
-    ) % (esc(tagline) + " " if tagline else "", "".join(btns), "".join(cards),
+    ) % (esc(tagline) + " " if tagline else "", stats, "".join(btns), "".join(cards),
          load_template("enhance.js"))
     return base_page(site, "Projects", body, active_nav="")
 
@@ -436,6 +464,11 @@ def about_html(site):
     body = (
         '<div class="page-body container prose">'
         '<h1 class="page-title">About DraftByte</h1>'
+        '<div class="hero-top">'
+        '<span class="sticker sticker-lime tilt-l">OFFLINE-FIRST</span>'
+        '<span class="sticker sticker-tangerine tilt-r">DEPENDENCY-LIGHT</span>'
+        '<span class="sticker tilt-l">PROVENANCE ON EVERY TOOL</span>'
+        "</div>"
         '<p class="lead">DraftByte is a small workshop for offline, dependency-light '
         "tools — built as AI-assisted drafts that a human reviews and verifies "
         "before release.</p>"
@@ -467,6 +500,10 @@ def contact_html(site):
     body = (
         '<div class="page-body container prose">'
         '<h1 class="page-title">Contact</h1>'
+        '<div class="hero-top">'
+        '<span class="sticker sticker-violet tilt-l">GITHUB FIRST</span>'
+        '<span class="sticker sticker-pink tilt-r">NO TRACKING · NO FORMS</span>'
+        "</div>"
         '<p class="lead">The fastest way to reach the project is through GitHub. '
         "There is no contact form, no email address, no analytics and no tracking "
         "on this site — it is plain static HTML.</p>"

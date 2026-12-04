@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>envsync — DraftByte</title>
-<meta name="description" content="Compare .env files and fail CI on drift. Zero dependencies, exact line numbers for malformed input.">
+<meta name="description" content="Compare .env files and fail CI when they drift. Correct dotenv parsing (quotes, exports, multiline), exact file:line for malformed input, machine-readable reports. Zero dependencies.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DraftByte">
 <meta property="og:title" content="envsync — DraftByte">
-<meta property="og:description" content="Compare .env files and fail CI on drift. Zero dependencies, exact line numbers for malformed input.">
+<meta property="og:description" content="Compare .env files and fail CI when they drift. Correct dotenv parsing (quotes, exports, multiline), exact file:line for malformed input, machine-readable reports. Zero dependencies.">
 <meta property="og:url" content="https://draftbyte.github.io/projects/envsync.html">
 <link rel="canonical" href="https://draftbyte.github.io/projects/envsync.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -28,14 +31,13 @@
 </header>
 <main id="content">
 <div class="proj-body container prose">
-<p class="lead">Compare .env files and fail CI on drift. Zero dependencies, exact line numbers for malformed input.</p>
+<p class="lead">Compare .env files and fail CI when they drift. Correct dotenv parsing (quotes, exports, multiline), exact file:line for malformed input, machine-readable reports. Zero dependencies.</p>
 <section class="proj-section"><h2>Notes</h2><ul><li>Exit 1 is the CI gate; parse errors exit 5 pointing at the exact line.</li></ul></section>
 <section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/envsync &amp;&amp; python3 envsync.py .env.example .env"><code>git clone https://github.com/draftbyte/envsync &amp;&amp; python3 envsync.py .env.example .env</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
 <section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 envsync.py .env.example .env
 envsync: drift found between .env.example and .env
   MISSING  SMTP_HOST         in example, not in actual
   1 finding(s)</code></pre></section>
-<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v0.1.0</span><span>2026-12-04 &middot; <a href="https://github.com/draftbyte/envsync/releases/tag/v0.1.0">release notes on GitHub</a></span></div></section>
 <p><a class="btn" href="https://github.com/draftbyte/envsync">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/envsync/issues">Issues</a></p>
 </div>
 <script>// DraftByte showcase — progressive enhancement only.
