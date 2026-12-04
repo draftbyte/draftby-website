@@ -1,12 +1,122 @@
 {
   "_honesty": "Each session below was really recorded by running the tool on a small sample (see scripts/build_demos.py). The page replays the typed transcript; nothing executes in your browser.",
-  "recorded_at": "2026-12-04T09:19:33Z",
+  "recorded_at": "2026-12-04T10:14:53Z",
   "sessions": {
+    "agentsweep": {
+      "command": "python3 agentsweep.py . --git-history 5",
+      "cwd": "myproject/",
+      "exit_code": 1,
+      "recorded_at": "2026-12-04T10:14:53Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 agentsweep.py . --git-history 5"
+        },
+        {
+          "cls": "err",
+          "delay_ms": 90,
+          "text": "agentsweep 0.1.0 \u2014 3 finding(s) in ."
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "err",
+          "delay_ms": 90,
+          "text": "  [CRITICAL] .aider.chat.history.md  (aider_chat_history)"
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "    why: Full Aider chat transcript."
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: git rm --cached '.aider.chat.history.md'"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: echo '/.aider.chat.history.md' >> .gitignore"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "err",
+          "delay_ms": 90,
+          "text": "  [CRITICAL] .claude/settings.local.json  (claude_local_settings)"
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "    why: Personal Claude Code settings; may contain hooks/keys; tracked if it existed before Claude's auto-gitignore."
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: git rm --cached '.claude/settings.local.json'"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: echo '/.claude/settings.local.json/**' >> .gitignore"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "err",
+          "delay_ms": 90,
+          "text": "  [CRITICAL] .env  (env_file)"
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "    why: Environment file committed to git; commonly holds live secrets. Optional check: disable with --no-env-scan (it is a general exposure flag, not an AI-agent artifact)."
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: git rm --cached '.env'"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "    fix: echo '/.env' >> .gitignore"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "Honest note: agentsweep detects agent artifacts, not secrets inside them."
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 260,
+          "text": "[exit code 1 \u2014 CI gate, expected]"
+        }
+      ],
+      "tool": "agentsweep",
+      "version": "0.1.0"
+    },
     "dbcheck": {
       "command": "python3 dbcheck/dbcheck.py validate provenance.json",
       "cwd": "draftbyte/",
       "exit_code": 0,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",
@@ -31,7 +141,7 @@
       "command": "python3 deadlink.py --offline ../fix-catalog/docs",
       "cwd": "deadlink/",
       "exit_code": 0,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",
@@ -71,7 +181,7 @@
       "command": "python3 envsync.py .env.example .env",
       "cwd": "myproject/",
       "exit_code": 1,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",
@@ -111,7 +221,7 @@
       "command": "python3 plainaudit.py deadlink/src",
       "cwd": "plainaudit/",
       "exit_code": 0,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",
@@ -131,7 +241,7 @@
       "command": "python3 pocketbox.py --compact",
       "cwd": "pocketbox/",
       "exit_code": 0,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",
@@ -146,7 +256,7 @@
         {
           "cls": null,
           "delay_ms": 90,
-          "text": "hermes-wb | 6.8.0-138-generic | 2d 23h 31m"
+          "text": "hermes-wb | 6.8.0-138-generic | 3d 0h 26m"
         },
         {
           "cls": null,
@@ -161,7 +271,7 @@
         {
           "cls": null,
           "delay_ms": 90,
-          "text": "0.03 0.09 0.15"
+          "text": "0.28 0.26 0.20"
         },
         {
           "cls": null,
@@ -176,7 +286,7 @@
         {
           "cls": null,
           "delay_ms": 90,
-          "text": "total 7.4 GiB used 2.6 GiB free 4.9 GiB"
+          "text": "total 7.4 GiB used 2.3 GiB free 5.1 GiB"
         },
         {
           "cls": null,
@@ -206,7 +316,7 @@
         {
           "cls": null,
           "delay_ms": 90,
-          "text": "cpu: containerd(163.2s), dockerd(15.6s), chrome(2.0s), Xvnc(1.9s), chrome(1.8s) | rss: chrome(220.3 MiB), chrome(188.7 MiB), chrome(160.5 MiB), chrome(143.3 MiB), chrome(118.3 MiB)"
+          "text": "cpu: containerd(165.4s), dockerd(15.8s), Xvnc(2.5s), python3(1.8s), sshd(1.2s) | rss: xfwm4(88.1 MiB), xfce4-panel(86.0 MiB), Xvnc(84.0 MiB), dockerd(77.0 MiB), xfsettingsd(67.7 MiB)"
         },
         {
           "cls": null,
@@ -221,7 +331,7 @@
         {
           "cls": null,
           "delay_ms": 90,
-          "text": "TCP 0.0.0.0:22, TCP 0.0.0.0:8419, TCP 0.0.0.0:8901, TCP 127.0.0.1:35535, TCP 127.0.0.1:42991, TCP 127.0.0.1:46459, TCP6 :::22"
+          "text": "TCP 0.0.0.0:22, TCP 0.0.0.0:8419, TCP 127.0.0.1:42991, TCP6 :::22"
         },
         {
           "cls": null,
@@ -256,7 +366,7 @@
       "command": "python3 -m slopguard --offline myproject/",
       "cwd": "slopguard/",
       "exit_code": 0,
-      "recorded_at": "2026-12-04T09:19:33Z",
+      "recorded_at": "2026-12-04T10:14:53Z",
       "script": [
         {
           "cls": "cmd",

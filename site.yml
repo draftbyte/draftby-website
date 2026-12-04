@@ -149,6 +149,30 @@ projects:
       - Every flag is labelled suspect, never malicious; PyPI errors are never guessed.
       - Offline mode reports UNVERIFIED_OFFLINE for anything not installed locally.
 
+  - repo: draftbyte/agentsweep
+    demo_key: agentsweep
+    name: agentsweep
+    category: CLI Tools
+    icon: wrench
+    status: released
+    install: git clone https://github.com/draftbyte/agentsweep && python3 agentsweep/src/agentsweep.py .
+    description: >
+      Audits a git repository for accidentally committed AI-agent artifacts:
+      Aider chat histories, Claude Code local settings and transcripts, Cursor
+      and Codex state, committed .env files, and AI traces in commit messages.
+      Severity-ranked findings with printed (never executed) remediation.
+      Stdlib-only, zero network.
+    demo: |
+      $ python3 agentsweep.py .
+      agentsweep 0.1.0 — 3 finding(s) in .
+        [CRITICAL] .aider.chat.history.md  (aider_chat_history)
+        [CRITICAL] .claude/settings.local.json  (claude_local_settings)
+        [CRITICAL] .env  (env_file)
+      Honest note: agentsweep detects agent artifacts, not secrets inside them.
+    notes:
+      - Exit codes for CI: 0 clean, 1 findings, 2 usage error; remediation is printed, never run.
+      - Intentional committed .env demo data (masked placeholders) can be silenced with --ignore "fixtures/.env".
+
   - repo: draftbyte/starter-landing
     name: starter-landing
     category: Web Templates

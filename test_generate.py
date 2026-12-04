@@ -231,11 +231,13 @@ class TestHeroWidget(unittest.TestCase):
         self.assertIn("Static snapshot", html)
 
     def test_widget_fallback_reflects_snapshot_release(self):
-        latest = ""
+        # Generator picks the newest release BY DATE (not lexicographic tag),
+        # matching enhance.js's live-feed selection logic.
+        latest, latest_date = "", ""
         for data in SNAPSHOT.values():
-            tag = (data.get("latest_release") or {}).get("tag", "")
-            if tag and tag > latest:
-                latest = tag
+            rel = (data.get("latest_release") or {})
+            if rel.get("tag") and rel.get("date", "") > latest_date:
+                latest, latest_date = rel["tag"], rel["date"]
         html = read(self.out, "index.html")
         self.assertIn('data-lw="release">%s</dd>' % latest, html)
 

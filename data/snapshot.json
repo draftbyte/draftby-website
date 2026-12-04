@@ -1,38 +1,70 @@
 {
-  "_comment": "Fixture GitHub-API snapshot consumed by `generate.py --snapshot`. Keyed by repo slug. Only draftbyte/draftbyte is real; the two _EXAMPLE_ entries are fixture shapes for future projects (qr-generate, pocketbox) and are ignored unless site.yml lists those repos.",
-  "draftbyte/draftbyte": {
-    "description": "dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.",
-    "topics": ["cli", "provenance", "validation", "python", "offline-first", "ai-transparency"],
-    "stars": 3,
-    "pushed_at": "2026-12-03T18:22:41Z",
-    "latest_release": {
-      "tag": "v1.0.0",
-      "date": "2026-11-28",
-      "url": "https://github.com/draftbyte/draftbyte/releases/tag/v1.0.0"
-    }
+ "_EXAMPLE_draftbyte/pocketbox": {
+  "_example": "Fixture shape for a future project with no release yet (latest_release fields empty).",
+  "description": "A single-file HTML template for tiny personal sites. No build step.",
+  "latest_release": {
+   "date": "",
+   "tag": "",
+   "url": ""
   },
-  "_EXAMPLE_draftbyte/qr-generate": {
-    "_example": "Fixture shape for a future project. site.yml does not reference this key, so generate.py ignores it.",
-    "description": "Render text or URLs to a QR code as SVG. Pure stdlib, offline.",
-    "topics": ["qr", "svg", "offline-first"],
-    "stars": 0,
-    "pushed_at": "2026-01-10T00:00:00Z",
-    "latest_release": {
-      "tag": "v0.1.0",
-      "date": "2026-01-10",
-      "url": "https://github.com/draftbyte/qr-generate/releases/tag/v0.1.0"
-    }
+  "pushed_at": "2026-02-02T00:00:00Z",
+  "stars": 1,
+  "topics": [
+   "html",
+   "template"
+  ]
+ },
+ "_EXAMPLE_draftbyte/qr-generate": {
+  "_example": "Fixture shape for a future project. site.yml does not reference this key, so generate.py ignores it.",
+  "description": "Render text or URLs to a QR code as SVG. Pure stdlib, offline.",
+  "latest_release": {
+   "date": "2026-01-10",
+   "tag": "v0.1.0",
+   "url": "https://github.com/draftbyte/qr-generate/releases/tag/v0.1.0"
   },
-  "_EXAMPLE_draftbyte/pocketbox": {
-    "_example": "Fixture shape for a future project with no release yet (latest_release fields empty).",
-    "description": "A single-file HTML template for tiny personal sites. No build step.",
-    "topics": ["html", "template"],
-    "stars": 1,
-    "pushed_at": "2026-02-02T00:00:00Z",
-    "latest_release": {
-      "tag": "",
-      "date": "",
-      "url": ""
-    }
-  }
+  "pushed_at": "2026-01-10T00:00:00Z",
+  "stars": 0,
+  "topics": [
+   "qr",
+   "svg",
+   "offline-first"
+  ]
+ },
+ "_comment": "Fixture GitHub-API snapshot consumed by `generate.py --snapshot`. Keyed by repo slug. Only draftbyte/draftbyte is real; the two _EXAMPLE_ entries are fixture shapes for future projects (qr-generate, pocketbox) and are ignored unless site.yml lists those repos. draftbyte/agentsweep added 2026-12-04 (real API data at time of writing).",
+ "draftbyte/agentsweep": {
+  "description": "Audit git repos for accidentally committed AI-agent artifacts: transcripts, histories, local configs. stdlib-only, offline.",
+  "latest_release": {
+   "date": "2026-12-04",
+   "tag": "v0.1.0",
+   "url": "https://github.com/draftbyte/agentsweep/releases/tag/v0.1.0"
+  },
+  "pushed_at": "2026-12-04T09:58:13Z",
+  "stars": 0,
+  "topics": [
+   "ai-agents",
+   "cli",
+   "devtools",
+   "git",
+   "python",
+   "security-audit"
+  ]
+ },
+ "draftbyte/draftbyte": {
+  "description": "dbcheck: validate dbcheck provenance records (format 0.1.0). Stdlib-only Python CLI. It checks well-formedness, evidence hashes and commit binding; it is not proof or certification.",
+  "latest_release": {
+   "date": "2026-11-28",
+   "tag": "v1.0.0",
+   "url": "https://github.com/draftbyte/draftbyte/releases/tag/v1.0.0"
+  },
+  "pushed_at": "2026-12-03T18:22:41Z",
+  "stars": 3,
+  "topics": [
+   "cli",
+   "provenance",
+   "validation",
+   "python",
+   "offline-first",
+   "ai-transparency"
+  ]
+ }
 }

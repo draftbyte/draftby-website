@@ -85,6 +85,19 @@ def classify(tool, line):
     if tool == "plainaudit":
         if s.startswith("plainaudit:"):
             return "ok"
+    if tool == "agentsweep":
+        if s.startswith("agentsweep ") and "finding(s)" in s:
+            return "err"
+        if s.startswith("[CRITICAL]"):
+            return "err"
+        if s.startswith("[WARN]"):
+            return "warn"
+        if s.startswith("[INFO]"):
+            return "muted"
+        if s.startswith("fix:"):
+            return "muted"
+        if s.startswith("Honest note:"):
+            return "muted"
     if s.lower().startswith(("error", "traceback", "fatal")):
         return "err"
     return None
@@ -152,6 +165,24 @@ def make_slopguard_fixture(tmp):
     return d
 
 
+def make_agentsweep_fixture(tmp):
+    d = tmp / "agentsweep-demo"
+    d.mkdir()
+    (d / ".claude").mkdir()
+    (d / "app.py").write_text("import json\nprint(json.dumps({'ok': True}))\n",
+                              encoding="utf-8")
+    (d / ".env").write_text("# masked placeholder values, committed on purpose "
+                            "for the demo\nAPI_KEY=***\n",
+                            encoding="utf-8")
+    (d / ".aider.chat.history.md").write_text(
+        "# Aider chat session\n> added app.py\n", encoding="utf-8")
+    (d / ".claude" / "settings.local.json").write_text(
+        '{"permissions": {"allow": ["Bash(ls)"]}}\n', encoding="utf-8")
+    (d / "AGENTS.md").write_text("# Agent instructions\nBe honest.\n",
+                                 encoding="utf-8")
+    return d
+
+
 def capture_all(repos, recorded_at):
     """Run every CLI tool for real; return {tool: session}."""
     tmp = Path(tempfile.mkdtemp(prefix="draftbyte-demos-"))
@@ -216,6 +247,24 @@ def capture_all(repos, recorded_at):
         sessions["slopguard"] = session(db, "slopguard",
                                         "python3 -m slopguard --offline myproject/",
                                         code, text, cwd="slopguard/")
+
+        # --- agentsweep: real scan of a fixture repo seeded with AI artifacts
+        # (.aider history, .claude local settings, committed .env). Exit 1 is
+        # the CI gate, expected here.
+        aswdir = make_agentsweep_fixture(tmp)
+        subprocess.run(["git", "init", "-q", "."], cwd=aswdir, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=aswdir, check=True)
+        subprocess.run(["git", "-c", "user.email=demo@draftbyte", "-c",
+                        "user.name=demo", "commit", "-qm", "seed"],
+                       cwd=aswdir, check=True)
+        asw_py = repos / "agentsweep" / "src" / "agentsweep.py"
+        code, text = run([sys.executable, str(asw_py), ".",
+                          "--git-history", "5"], cwd=aswdir, check=False)
+        text = text.replace(str(aswdir) + "/", "")
+        db["versions"]["agentsweep"] = "0.1.0"
+        sessions["agentsweep"] = session(db, "agentsweep",
+                                         "python3 agentsweep.py . --git-history 5",
+                                         code, text, cwd="myproject/")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return db, sessions
@@ -230,7 +279,7 @@ def main(argv=None):
 
     repos = Path(args.repos_dir).resolve()
     missing = [n for n in ("draftbyte", "pocketbox", "plainaudit", "envsync",
-                           "deadlink", "slopguard") if not (repos / n).exists()]
+                           "deadlink", "slopguard", "agentsweep") if not (repos / n).exists()]
     if missing:
         raise SystemExit("error: missing tool clones in %s: %s" % (repos, ", ".join(missing)))
 
