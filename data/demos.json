@@ -1,0 +1,301 @@
+{
+  "_honesty": "Each session below was really recorded by running the tool on a small sample (see scripts/build_demos.py). The page replays the typed transcript; nothing executes in your browser.",
+  "recorded_at": "2026-12-04T09:19:33Z",
+  "sessions": {
+    "dbcheck": {
+      "command": "python3 dbcheck/dbcheck.py validate provenance.json",
+      "cwd": "draftbyte/",
+      "exit_code": 0,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 dbcheck/dbcheck.py validate provenance.json"
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "WARNING: project_commit e1d33a62a37bf47aa3dcfa67e6ff1220c8f72a6f differs from HEAD b5015a54f64b06e781e0d77807ac8cf9bed0b3f2"
+        },
+        {
+          "cls": "ok",
+          "delay_ms": 90,
+          "text": "OK: record valid (D1-D4 pass); 0 claim(s), 3 unverified area(s)"
+        }
+      ],
+      "tool": "dbcheck",
+      "version": "0.1.0 (format)"
+    },
+    "deadlink": {
+      "command": "python3 deadlink.py --offline ../fix-catalog/docs",
+      "cwd": "deadlink/",
+      "exit_code": 0,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 deadlink.py --offline ../fix-catalog/docs"
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "deadlink v0.1.0 \u2014 OFFLINE mode"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "Files scanned : 10"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "Links checked : 100"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "Links skipped : 89"
+        },
+        {
+          "cls": "ok",
+          "delay_ms": 90,
+          "text": "Broken links  : 0"
+        }
+      ],
+      "tool": "deadlink",
+      "version": "0.1.0"
+    },
+    "envsync": {
+      "command": "python3 envsync.py .env.example .env",
+      "cwd": "myproject/",
+      "exit_code": 1,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 envsync.py .env.example .env"
+        },
+        {
+          "cls": "err",
+          "delay_ms": 90,
+          "text": "envsync: drift found between .env.example and .env"
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "  EMPTY    SMTP_HOST   empty value (actual side is empty)"
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "  EXTRA    CACHE_TTL   in actual, not in example"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "  2 finding(s)"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 260,
+          "text": "[exit code 1 \u2014 CI gate, expected]"
+        }
+      ],
+      "tool": "envsync",
+      "version": "0.1.0"
+    },
+    "plainaudit": {
+      "command": "python3 plainaudit.py deadlink/src",
+      "cwd": "plainaudit/",
+      "exit_code": 0,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 plainaudit.py deadlink/src"
+        },
+        {
+          "cls": "ok",
+          "delay_ms": 90,
+          "text": "plainaudit: wrote AUDIT_PACKET.md (review aid, not a security verdict; fill in the CHECKED section yourself)"
+        }
+      ],
+      "tool": "plainaudit",
+      "version": "0.1.0"
+    },
+    "pocketbox": {
+      "command": "python3 pocketbox.py --compact",
+      "cwd": "pocketbox/",
+      "exit_code": 0,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 pocketbox.py --compact"
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== system =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "hermes-wb | 6.8.0-138-generic | 2d 23h 31m"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== load =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "0.03 0.09 0.15"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== memory =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "total 7.4 GiB used 2.6 GiB free 4.9 GiB"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== disks =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "/run/host/os-release 30%; /etc/machine-id 3%; /etc/ssh/ssh_host_ed25519_key 3%; /home 1%; /root 1%; /var/lib/containerd 1%; /var/lib/docker 1%; /var/lib/hermes-apps 1%; /var/lib/software-ledger 1%; /workspace 1%"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== procs =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "cpu: containerd(163.2s), dockerd(15.6s), chrome(2.0s), Xvnc(1.9s), chrome(1.8s) | rss: chrome(220.3 MiB), chrome(188.7 MiB), chrome(160.5 MiB), chrome(143.3 MiB), chrome(118.3 MiB)"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== ports =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "TCP 0.0.0.0:22, TCP 0.0.0.0:8419, TCP 0.0.0.0:8901, TCP 127.0.0.1:35535, TCP 127.0.0.1:42991, TCP 127.0.0.1:46459, TCP6 :::22"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "== git =="
+        },
+        {
+          "cls": null,
+          "delay_ms": 90,
+          "text": "main 351da98007c2 0 dirty"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "muted",
+          "delay_ms": 90,
+          "text": "snapshot at this instant; some fields unavailable on this OS"
+        }
+      ],
+      "tool": "pocketbox",
+      "version": "0.1.0"
+    },
+    "slopguard": {
+      "command": "python3 -m slopguard --offline myproject/",
+      "cwd": "slopguard/",
+      "exit_code": 0,
+      "recorded_at": "2026-12-04T09:19:33Z",
+      "script": [
+        {
+          "cls": "cmd",
+          "delay_ms": 450,
+          "text": "$ python3 -m slopguard --offline myproject/"
+        },
+        {
+          "cls": "ok",
+          "delay_ms": 90,
+          "text": "  argparse: STDLIB \u2014 Python standard library (no import performed)"
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "  csvtools: UNVERIFIED_OFFLINE \u2014 offline mode: not installed locally, not checked against PyPI"
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "  jsonschemafy: UNVERIFIED_OFFLINE \u2014 offline mode: not installed locally, not checked against PyPI"
+        },
+        {
+          "cls": "ok",
+          "delay_ms": 90,
+          "text": "  os: STDLIB \u2014 Python standard library (no import performed)"
+        },
+        {
+          "cls": null,
+          "delay_ms": 130,
+          "text": ""
+        },
+        {
+          "cls": "warn",
+          "delay_ms": 90,
+          "text": "files_scanned=1  STDLIB=2, UNVERIFIED_OFFLINE=2"
+        }
+      ],
+      "tool": "slopguard",
+      "version": "0.1.0"
+    }
+  }
+}

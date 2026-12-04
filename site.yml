@@ -38,6 +38,7 @@ lab:
 
 projects:
   - repo: draftbyte/draftbyte
+    demo_key: dbcheck
     name: dbcheck
     category: CLI Tools
     icon: terminal
@@ -55,6 +56,7 @@ projects:
       - dbcheck checks only that a self-reported record is well-formed; it is not proof or certification.
 
   - repo: draftbyte/pocketbox
+    demo_key: pocketbox
     name: pocketbox
     category: CLI Tools
     icon: terminal
@@ -73,6 +75,7 @@ projects:
       - CPU time is cumulative seconds, not instantaneous percent; documented honestly.
 
   - repo: draftbyte/plainaudit
+    demo_key: plainaudit
     name: plainaudit
     category: CLI Tools
     icon: terminal
@@ -90,6 +93,7 @@ projects:
       - Findings are informational; the tool never claims code is safe.
 
   - repo: draftbyte/envsync
+    demo_key: envsync
     name: envsync
     category: CLI Tools
     icon: wrench
@@ -108,6 +112,7 @@ projects:
       - Exit 1 is the CI gate; parse errors exit 5 pointing at the exact line.
 
   - repo: draftbyte/deadlink
+    demo_key: deadlink
     name: deadlink
     category: CLI Tools
     icon: wrench
@@ -125,6 +130,7 @@ projects:
       - The offline tier never opens a socket, so it has zero network flakiness.
 
   - repo: draftbyte/slopguard
+    demo_key: slopguard
     name: slopguard
     category: CLI Tools
     icon: terminal
@@ -158,3 +164,17 @@ projects:
       $ # done — or push to GitHub Pages / Netlify / Cloudflare Pages
     notes:
       - All theming via CSS custom properties; see THEMING.md.
+
+  - repo: draftbyte/command-center
+    name: command-center
+    category: Utilities
+    icon: db
+    status: released
+    description: >
+      Static status dashboard for the whole workshop: a scheduled job hits the
+      GitHub API, regenerates data/state.json and publishes it - release tags,
+      CI results, push dates. No backend, no tracking; the same JSON also feeds
+      the live widget on the home page.
+    notes:
+      - state.json is the machine-readable source the site's live widget fetches.
+      - The dashboard is a generated view, never a second copy of the truth.

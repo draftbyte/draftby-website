@@ -33,7 +33,7 @@ TIMEOUT_S = 30
 USER_AGENT = "draftbyte-showcase-generator/1.0"
 
 CATEGORIES = ("CLI Tools", "Web Templates", "Utilities")
-NAV = (("", "Home"), ("about", "About"), ("contact", "Contact"))
+NAV = (("", "Home"), ("projects", "Projects"), ("about", "About"), ("contact", "Contact"))
 
 STATUS_CLASSES = {
     "released": "status-released",
@@ -652,6 +652,120 @@ def index_html(projects, snapshot, site, categories=CATEGORIES, readmes=None):
     return base_page(site, "Projects", body, active_nav="")
 
 
+DEMO_VERDICT_CLASSES = {"cmd", "ok", "warn", "err", "muted"}
+
+
+def demo_term_html(demo, date_str):
+    """One recorded-session terminal block.
+
+    The <pre> ships with the full static transcript (no-JS / reduced-motion
+    state); enhance.js replaces it with the typed replay on scroll-into-view.
+    Nothing here is live: the session really happened, and the page says so.
+    """
+    lines = []
+    for step in demo["script"]:
+        text = esc(step["text"])
+        cls = step.get("cls")
+        if cls:
+            lines.append('<span class="t-%s">%s</span>' % (cls, text))
+        else:
+            lines.append(text)
+    static = "\n".join(lines)
+    return (
+        '<div class="demo-block reveal" id="demo-%s">'
+        '<div class="demo-badge mono">RECORDED SESSION &mdash; %s %s</div>'
+        '<p class="caption">Recorded %s by actually running the command on a small '
+        "sample (see scripts/build_demos.py). This is a typed replay of that session "
+        "&mdash; nothing executes in your browser.</p>"
+        '<div class="term" data-demo="%s" role="img" '
+        'aria-label="Recorded terminal session: %s">'
+        '<pre class="term-out"><code>%s</code></pre>'
+        '<span class="term-cursor" aria-hidden="true"></span>'
+        '<button class="term-replay" type="button" hidden>Replay</button>'
+        "</div></div>"
+    ) % (demo["tool"], esc(demo["tool"]), esc(demo["version"]), esc(date_str),
+         esc(demo["tool"]), esc(demo["tool"]), static)
+
+
+def projects_all_html(projects, snapshot, site, demos=None, categories=CATEGORIES):
+    """All-projects index: compact table (one row per project) + terminal demos.
+
+    Deliberately a different presentation from the home ledger: an index with
+    category filters and one-line explanations, designed for lookup, not show.
+    """
+    demos = demos or {}
+    sessions_map = demos.get("sessions") if isinstance(demos.get("sessions"), dict) else demos
+    snapshot = snapshot or {}
+    counts = {c: sum(1 for p in projects if p.get("category", "Utilities") == c) for c in categories}
+
+    btns = ['<button class="filter-btn" type="button" data-cat="all" aria-pressed="true">All'
+            '<span class="filter-count">%d</span></button>' % len(projects)]
+    for c in categories:
+        btns.append('<button class="filter-btn" type="button" data-cat="%s" aria-pressed="false">%s'
+                    '<span class="filter-count">%d</span></button>' % (esc(c), esc(c), counts[c]))
+
+    rows = []
+    for i, p in enumerate(projects, 1):
+        snap = snapshot.get(p["repo"]) or {}
+        status = (p.get("status") or "draft").lower()
+        stamp = "SHIPPED" if status == "released" else "WIP"
+        desc = " ".join((p.get("description") or "").split())
+        rel = snap.get("latest_release") or {}
+        rel_note = (" &middot; %s" % esc(rel["tag"])) if rel.get("tag") else ""
+        demo_link = ""
+        if p.get("demo_key") and p["demo_key"] in sessions_map:
+            demo_link = '<a href="#demo-%s" class="row-link">Run demo &darr;</a>' % esc(p["demo_key"])
+        rows.append(
+            '<div class="index-row" data-category="%s">'
+            '<span class="row-no mono" aria-hidden="true">%02d</span>'
+            '<span class="row-name"><a href="projects/%s.html">%s</a>'
+            '<code class="row-repo">%s</code></span>'
+            '<span class="row-desc">%s</span>'
+            '<span class="row-cat mono">%s</span>'
+            '<span class="row-stamp">%s</span>'
+            '<span class="row-links">%s <a href="https://github.com/%s" class="row-link">GitHub &uarr;</a>%s</span>'
+            "</div>"
+        % (esc(p.get("category", "Utilities")), i, esc(p["slug"]),
+             esc(p.get("name") or p["slug"]), esc(p["repo"]), esc(desc),
+             esc(p.get("category", "Utilities")), esc(stamp), demo_link,
+             esc(p["repo"]), rel_note))
+
+    demos_body = ""
+    if demos:
+        blocks = []
+        for p in projects:
+            key = p.get("demo_key")
+            if key and key in sessions_map:
+                blocks.append(demo_term_html(sessions_map[key], demos.get("recorded_at", "")))
+        demos_body = (
+            '<section class="section container" id="demos">'
+            '<div class="section-head">'
+            '<span class="no">02</span>'
+            "<h2>Terminal demos</h2>"
+            '<p class="section-sub">Real sessions, recorded by running each tool locally. '
+            "The page replays the transcript &mdash; the tools never run in your browser.</p>"
+            "</div>"
+            "%s"
+            "</section>"
+        ) % "".join(blocks)
+
+    body = (
+        '<div class="page-body container">'
+        '<h1 class="page-title">All Projects</h1>'
+        '<p class="lead">The complete index of the workshop: every tool and the '
+        "command center, one line each. For the long story, open a project page.</p>"
+        '<div class="filter-bar" role="group" aria-label="Filter projects by category">%s</div>'
+        '<div class="index-table" role="list">%s</div>'
+        "</div>"
+        "%s"
+        '<script type="application/json" id="demos-data">%s</script>'
+    ) % ("".join(btns), "".join(rows), demos_body,
+         json.dumps(demos, sort_keys=True).replace("<", "\\u003c"))
+    return base_page(site, "All Projects", body, active_nav="projects",
+                     meta_description="Every DraftByte project in one index: "
+                     "one-line explanations, status, links and recorded terminal demos.")
+
+
 def about_html(site):
     body = (
         '<div class="page-body container prose">'
@@ -745,15 +859,34 @@ def build(site, snapshot, out_dir, readmes=None):
             project_page(p, data, site, readmes), encoding="utf-8")
 
     (out / "index.html").write_text(index_html(projects, snapshot, site, categories, readmes), encoding="utf-8")
+    (out / "projects.html").write_text(
+        projects_all_html(projects, snapshot, site, load_demos(), categories),
+        encoding="utf-8")
     (out / "about.html").write_text(about_html(site), encoding="utf-8")
     (out / "contact.html").write_text(contact_html(site), encoding="utf-8")
     (out / "style.css").write_text(load_template("style.css"), encoding="utf-8")
+    demos_src = SITE_DIR / "data" / "demos.json"
+    if demos_src.exists():
+        (out / "data").mkdir(exist_ok=True)
+        (out / "data" / "demos.json").write_text(
+            demos_src.read_text(encoding="utf-8"), encoding="utf-8")
     if readmes is not None:
         cache_dir = out / "cache"
         cache_dir.mkdir(exist_ok=True)
         (cache_dir / "readmes.json").write_text(
             json.dumps(readmes, indent=2, sort_keys=True), encoding="utf-8")
     return sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file())
+
+
+def load_demos():
+    """Load the recorded-demo transcript file (data/demos.json, built by
+    scripts/build_demos.py). Returns {} when it does not exist — the projects
+    page then ships without demo blocks instead of inventing them."""
+    path = SITE_DIR / "data" / "demos.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def load_snapshot(path):

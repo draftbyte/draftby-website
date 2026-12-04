@@ -15,7 +15,7 @@
 
   // ---- (1) category filter -------------------------------------------------
   var btns = document.querySelectorAll(".filter-btn");
-  var cards = document.querySelectorAll(".card");
+  var cards = document.querySelectorAll(".card, .index-row");
   if (btns.length && cards.length) {
     var apply = function (cat) {
       cards.forEach(function (c) {
@@ -156,6 +156,78 @@
         if (el.classList.contains("in")) return;
         var rect = el.getBoundingClientRect();
         if (rect.top < 0 || rect.top < window.innerHeight * 0.92) el.classList.add("in");
+      });
+    });
+  }
+
+  // ---- (3b) recorded-session terminal replay --------------------------------
+  // Each .term ships with the full static transcript inside <pre class="term-out">
+  // (the no-JS / reduced-motion state). When allowed, we type the transcript out
+  // from data/demos.json — a replay of a genuinely recorded session. Nothing is
+  // executed here: it is text scheduling, one span per line.
+  var terms = document.querySelectorAll(".term[data-demo]");
+  if (terms.length) {
+    var demos = {};
+    var dataEl = document.getElementById("demos-data");
+    if (dataEl) {
+      try { demos = JSON.parse(dataEl.textContent).sessions || {}; }
+      catch (e) { demos = {}; }
+    }
+    var typeSession = function (term, script, done) {
+      var pre = term.querySelector(".term-out code");
+      if (!pre) return;
+      pre.textContent = "";
+      var i = 0;
+      var nextLine = function () {
+        if (i >= script.length) { if (done) done(); return; }
+        var step = script[i++];
+        var span = document.createElement("span");
+        if (step.cls) span.className = "t-" + step.cls;
+        pre.appendChild(span);
+        pre.appendChild(document.createTextNode("\n"));
+        var chars = step.text || "";
+        var c = 0;
+        var perChar = chars.length ? Math.max(4, Math.min(28, Math.round((step.delay_ms || 30) / chars.length))) : 0;
+        var tick = function () {
+          if (c < chars.length) {
+            span.textContent += chars.charAt(c++);
+            setTimeout(tick, perChar);
+          } else {
+            setTimeout(nextLine, 60);
+          }
+        };
+        tick();
+      };
+      nextLine();
+    };
+    terms.forEach(function (term) {
+      var demo = demos[term.getAttribute("data-demo")];
+      var replay = term.querySelector(".term-replay");
+      var cursor = term.querySelector(".term-cursor");
+      var started = false;
+      var finish = function () {
+        if (cursor) cursor.classList.remove("typing");
+        if (replay) replay.hidden = false;
+      };
+      var start = function () {
+        if (!demo || !Array.isArray(demo.script) || started) return;
+        started = true;
+        if (cursor) cursor.classList.add("typing");
+        typeSession(term, demo.script, finish);
+      };
+      if (demo && !reduceMotion && "IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { io.disconnect(); start(); }
+          });
+        }, { threshold: 0.3 });
+        io.observe(term);
+      }
+      // reduced-motion / no-IO / no data: static transcript stays as-is
+      if (replay) replay.addEventListener("click", function () {
+        started = false;
+        replay.hidden = true;
+        start();
       });
     });
   }

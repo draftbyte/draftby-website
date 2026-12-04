@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plainaudit — DraftByte</title>
-<meta name="description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta name="description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DraftByte">
 <meta property="og:title" content="plainaudit — DraftByte">
-<meta property="og:description" content="Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.">
+<meta property="og:description" content="Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.">
 <meta property="og:url" content="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="canonical" href="https://draftbyte.github.io/projects/plainaudit.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
@@ -26,6 +26,7 @@
     <nav id="site-nav" aria-label="Main">
       <button class="nav-close" type="button" aria-label="Close menu">X</button>
       <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
       <a href="../about.html">About</a>
       <a href="../contact.html">Contact</a>
       <a class="nav-github" href="https://github.com/draftbyte">GITHUB &nearr;</a>
@@ -35,18 +36,12 @@
 </header>
 <main id="content">
 <div class="proj-body container prose">
-<p class="lead">Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.</p>
-<section class="proj-section"><h2>Quickstart</h2><p class="caption">From the repository README, cached at build time.</p><p>A single-file Python CLI that reads a directory and writes an <code>AUDIT_PACKET.md</code>
-review aid: a file inventory with sha256 hashes, lines matching a small
-auditable pattern list, an import table, and a blank <code>CHECKED</code> section a human
-fills in by hand.</p>
-<p><b>Review aid. Not a security verdict.</b> A clean packet is not a review.</p></section>
+<p class="lead">Offline review aid: inventories a directory with hashes, quotes risky-pattern lines (process execution, network, secret-looking strings) and writes a CHECKED checklist the reviewer fills in. Not a security verdict.</p>
 <section class="proj-section"><h2>Notes</h2><ul><li>Findings are informational; the tool never claims code is safe.</li></ul></section>
 <section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/plainaudit &amp;&amp; python3 plainaudit.py ."><code>git clone https://github.com/draftbyte/plainaudit &amp;&amp; python3 plainaudit.py .</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
 <section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ python3 plainaudit.py .
 plainaudit: wrote AUDIT_PACKET.md (review aid, not a security verdict;
 fill in the CHECKED section yourself)</code></pre></section>
-<section class="proj-section"><h2>Changelog</h2><div class="release-row"><span class="badge status-released">v0.1.0</span><span>2026-12-04 &middot; <a href="https://github.com/draftbyte/plainaudit/releases/tag/v0.1.0">release notes on GitHub</a></span></div></section>
 <p><a class="btn" href="https://github.com/draftbyte/plainaudit">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/plainaudit/issues">Issues</a></p>
 </div><script>// DraftByte showcase — progressive enhancement only.
 // (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
@@ -65,7 +60,7 @@ fill in the CHECKED section yourself)</code></pre></section>
 
   // ---- (1) category filter -------------------------------------------------
   var btns = document.querySelectorAll(".filter-btn");
-  var cards = document.querySelectorAll(".card");
+  var cards = document.querySelectorAll(".card, .index-row");
   if (btns.length && cards.length) {
     var apply = function (cat) {
       cards.forEach(function (c) {
@@ -206,6 +201,78 @@ fill in the CHECKED section yourself)</code></pre></section>
         if (el.classList.contains("in")) return;
         var rect = el.getBoundingClientRect();
         if (rect.top < 0 || rect.top < window.innerHeight * 0.92) el.classList.add("in");
+      });
+    });
+  }
+
+  // ---- (3b) recorded-session terminal replay --------------------------------
+  // Each .term ships with the full static transcript inside <pre class="term-out">
+  // (the no-JS / reduced-motion state). When allowed, we type the transcript out
+  // from data/demos.json — a replay of a genuinely recorded session. Nothing is
+  // executed here: it is text scheduling, one span per line.
+  var terms = document.querySelectorAll(".term[data-demo]");
+  if (terms.length) {
+    var demos = {};
+    var dataEl = document.getElementById("demos-data");
+    if (dataEl) {
+      try { demos = JSON.parse(dataEl.textContent).sessions || {}; }
+      catch (e) { demos = {}; }
+    }
+    var typeSession = function (term, script, done) {
+      var pre = term.querySelector(".term-out code");
+      if (!pre) return;
+      pre.textContent = "";
+      var i = 0;
+      var nextLine = function () {
+        if (i >= script.length) { if (done) done(); return; }
+        var step = script[i++];
+        var span = document.createElement("span");
+        if (step.cls) span.className = "t-" + step.cls;
+        pre.appendChild(span);
+        pre.appendChild(document.createTextNode("\n"));
+        var chars = step.text || "";
+        var c = 0;
+        var perChar = chars.length ? Math.max(4, Math.min(28, Math.round((step.delay_ms || 30) / chars.length))) : 0;
+        var tick = function () {
+          if (c < chars.length) {
+            span.textContent += chars.charAt(c++);
+            setTimeout(tick, perChar);
+          } else {
+            setTimeout(nextLine, 60);
+          }
+        };
+        tick();
+      };
+      nextLine();
+    };
+    terms.forEach(function (term) {
+      var demo = demos[term.getAttribute("data-demo")];
+      var replay = term.querySelector(".term-replay");
+      var cursor = term.querySelector(".term-cursor");
+      var started = false;
+      var finish = function () {
+        if (cursor) cursor.classList.remove("typing");
+        if (replay) replay.hidden = false;
+      };
+      var start = function () {
+        if (!demo || !Array.isArray(demo.script) || started) return;
+        started = true;
+        if (cursor) cursor.classList.add("typing");
+        typeSession(term, demo.script, finish);
+      };
+      if (demo && !reduceMotion && "IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { io.disconnect(); start(); }
+          });
+        }, { threshold: 0.3 });
+        io.observe(term);
+      }
+      // reduced-motion / no-IO / no data: static transcript stays as-is
+      if (replay) replay.addEventListener("click", function () {
+        started = false;
+        replay.hidden = true;
+        start();
       });
     });
   }

@@ -314,6 +314,115 @@ class TestLedgerConcept(unittest.TestCase):
         self.assertIn("prefers-color-scheme", css)
 
 
+class TestAllProjectsPage(unittest.TestCase):
+    """/projects: compact index of ALL projects + recorded terminal demos."""
+    @classmethod
+    def setUpClass(cls):
+        cls.site = make_site()
+        cls.out, cls.files = build_to_tmp(cls.site)
+
+    def test_page_written_and_nav_linked(self):
+        self.assertIn("projects.html", self.files)
+        html = read(self.out, "projects.html")
+        self.assertIn('aria-current="page"', html)
+        # nav links to it from every page, desktop + (same) mobile overlay nav
+        for name in ("index.html", "about.html", "contact.html"):
+            self.assertIn('href="projects.html"', read(self.out, name), name)
+        nested = read(self.out, "projects/dbcheck.html")
+        self.assertIn('href="../projects.html"', nested)
+
+    def test_one_row_per_project_with_stamp_and_links(self):
+        html = read(self.out, "projects.html")
+        for p in self.site["projects"]:
+            slug = p.get("slug") or generate.slugify(p.get("name") or p["repo"].split("/")[-1])
+            self.assertIn('<div class="index-row" data-category="%s">'
+                          % p.get("category", "Utilities"), html)
+            self.assertIn('href="projects/%s.html"' % slug, html)
+            self.assertIn('href="https://github.com/%s"' % p["repo"], html)
+            stamp = "SHIPPED" if (p.get("status") or "").lower() == "released" else "WIP"
+            self.assertIn(">%s</span>" % stamp, html)
+        self.assertEqual(html.count('<div class="index-row"'),
+                         len(self.site["projects"]))
+
+    def test_filter_bar_data_driven(self):
+        html = read(self.out, "projects.html")
+        self.assertIn('data-cat="all"', html)
+        for c in self.site["categories"]:
+            n = sum(1 for p in self.site["projects"]
+                    if p.get("category", "Utilities") == c)
+            self.assertRegex(html, r'data-cat="%s"[^>]*>\s*%s\s*'
+                             r'<span class="filter-count">%d</span>'
+                             % (re.escape(c), re.escape(c), n))
+
+    def test_recorded_demo_blocks_data_driven(self):
+        demos = generate.load_demos()
+        sessions = demos.get("sessions") or {}
+        html = read(self.out, "projects.html")
+        for p in self.site["projects"]:
+            key = p.get("demo_key")
+            if not key or key not in sessions:
+                continue
+            demo = sessions[key]
+            self.assertIn('id="demo-%s"' % key, html)
+            self.assertIn("RECORDED SESSION", html)
+            self.assertIn("RECORDED SESSION &mdash; %s %s"
+                          % (demo["tool"], demo["version"]), html)
+            self.assertIn('data-demo="%s"' % key, html)
+            # static transcript ships inline (no-JS fallback)
+            self.assertIn(generate.esc(demo["command"]), html)
+            # honesty copy: typed replay, nothing executes in the browser
+            self.assertIn("typed replay", html)
+            self.assertIn("nothing executes in your browser", html)
+            # transcript text is escaped (no raw markup from tool output)
+            self.assertNotIn("<script>alert", html)
+
+    def test_demos_json_structure_is_typing_script(self):
+        demos = generate.load_demos()
+        self.assertIn("recorded_at", demos)
+        for tool, demo in (demos.get("sessions") or {}).items():
+            self.assertEqual(tool, demo["tool"])
+            self.assertTrue(demo["version"])
+            self.assertTrue(demo["command"])
+            self.assertIsInstance(demo["script"], list)
+            self.assertGreater(len(demo["script"]), 0)
+            for step in demo["script"]:
+                self.assertIn("delay_ms", step)
+                self.assertIn("text", step)
+                self.assertGreaterEqual(step["delay_ms"], 0)
+                self.assertNotIn("\x1b[", step["text"])  # ANSI stripped
+
+    def test_demos_json_shipped_to_docs_data(self):
+        demos_src = SITE_DIR / "data" / "demos.json"
+        if demos_src.exists():
+            self.assertIn("data/demos.json", self.files)
+            shipped = json.loads((self.out / "data" / "demos.json")
+                                 .read_text(encoding="utf-8"))
+            self.assertEqual(set(shipped.get("sessions") or {}),
+                             set(generate.load_demos()["sessions"]))
+
+    def test_inline_demos_data_is_valid_json(self):
+        html = read(self.out, "projects.html")
+        m = re.search(r'<script type="application/json" id="demos-data">(.*?)</script>',
+                      html, re.S)
+        self.assertIsNotNone(m)
+        data = json.loads(m.group(1))
+        self.assertTrue(data.get("sessions"))
+
+    def test_terminal_js_css_and_reduced_motion(self):
+        js = (SITE_DIR / "templates" / "enhance.js").read_text(encoding="utf-8")
+        self.assertIn(".term[data-demo]", js)
+        self.assertIn("IntersectionObserver", js)
+        self.assertIn("term-replay", js)
+        css = read(self.out, "style.css")
+        self.assertIn(".term", css)
+        self.assertIn(".t-cmd", css)
+        self.assertIn(".t-ok", css)
+        self.assertIn("@keyframes term-blink", css)
+        self.assertRegex(css, r"@media \(prefers-reduced-motion: reduce\)[\s\S]*term")
+        self.assertIn(".index-row", css)
+        self.assertRegex(css, r"@media \(max-width: 900px\)[\s\S]*\.index-row")
+
+
 class TestEscaping(unittest.TestCase):
     def test_hostile_strings_are_escaped(self):
         site = make_site(extra_projects=[{
