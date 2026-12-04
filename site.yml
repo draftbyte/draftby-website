@@ -107,6 +107,42 @@ projects:
     notes:
       - Exit 1 is the CI gate; parse errors exit 5 pointing at the exact line.
 
+  - repo: draftbyte/deadlink
+    name: deadlink
+    category: CLI Tools
+    icon: wrench
+    status: released
+    install: git clone https://github.com/draftbyte/deadlink && python3 deadlink/src/deadlink.py docs/ --offline
+    description: >
+      Zero-dependency broken-link checker for Markdown and HTML, built for CI.
+      Two-tier checking: a deterministic offline tier (relative file paths and
+      in-file anchors) plus a best-effort external tier. Stdlib-only Python.
+    demo: |
+      $ python3 src/deadlink.py docs/ --offline
+      deadlink: 19 link(s) checked — all OK (offline tier)
+    notes:
+      - Exit-code contract for CI: 0 clean, 1 broken links, 2 usage error.
+      - The offline tier never opens a socket, so it has zero network flakiness.
+
+  - repo: draftbyte/slopguard
+    name: slopguard
+    category: CLI Tools
+    icon: terminal
+    status: released
+    install: git clone https://github.com/draftbyte/slopguard && cd slopguard && pip install . && slopguard .
+    description: >
+      Detects AI-hallucinated Python package imports before they are installed.
+      Scans code for import statements and flags names that don't exist on PyPI
+      — the "slopsquatting" supply-chain vector. Stdlib-only, never executes
+      scanned code.
+    demo: |
+      $ slopguard .
+      slopguard: 1 suspect(s) found
+        UNKNOWN_ONLINE my_fake_lib  src/app.py:3
+    notes:
+      - Every flag is labelled suspect, never malicious; PyPI errors are never guessed.
+      - Offline mode reports UNVERIFIED_OFFLINE for anything not installed locally.
+
   - repo: draftbyte/starter-landing
     name: starter-landing
     category: Web Templates

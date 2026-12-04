@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slopguard — DraftByte</title>
+<meta name="description" content="Detects AI-hallucinated Python package imports before they are installed. Scans code for import statements and flags names that don&#x27;t exist on PyPI — the &quot;slopsquatting&quot; supply-chain vector. Stdlib-only, never executes scanned code.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DraftByte">
+<meta property="og:title" content="slopguard — DraftByte">
+<meta property="og:description" content="Detects AI-hallucinated Python package imports before they are installed. Scans code for import statements and flags names that don&#x27;t exist on PyPI — the &quot;slopsquatting&quot; supply-chain vector. Stdlib-only, never executes scanned code.">
+<meta property="og:url" content="https://draftbyte.github.io/projects/slopguard.html">
+<link rel="canonical" href="https://draftbyte.github.io/projects/slopguard.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a1c1e%27/%3E%3Cpath d=%27M10 8h6.5a8 8 0 0 1 0 16H10z%27 fill=%27none%27 stroke=%27%23faf9f7%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-text">DraftByte<span class="brand-sub">WORKSHOP LEDGER</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">MENU</button>
+    <nav id="site-nav" aria-label="Main">
+      <button class="nav-close" type="button" aria-label="Close menu">X</button>
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+      <a class="nav-github" href="https://github.com/draftbyte">GITHUB &nearr;</a>
+      <p class="nav-foot" aria-hidden="true">DRAFTBYTE &middot; SMALL TOOLS &middot; BIG HONESTY</p>
+    </nav>
+  </div>
+</header>
+<main id="content">
+<div class="proj-body container prose">
+<p class="lead">Detects AI-hallucinated Python package imports before they are installed. Scans code for import statements and flags names that don&#x27;t exist on PyPI — the &quot;slopsquatting&quot; supply-chain vector. Stdlib-only, never executes scanned code.</p>
+<section class="proj-section"><h2>Notes</h2><ul><li>Every flag is labelled suspect, never malicious; PyPI errors are never guessed.</li><li>Offline mode reports UNVERIFIED_OFFLINE for anything not installed locally.</li></ul></section>
+<section class="proj-section"><h2>Install</h2><pre class="cmd" data-copy="git clone https://github.com/draftbyte/slopguard &amp;&amp; cd slopguard &amp;&amp; pip install . &amp;&amp; slopguard ."><code>git clone https://github.com/draftbyte/slopguard &amp;&amp; cd slopguard &amp;&amp; pip install . &amp;&amp; slopguard .</code><button class="copy-btn" type="button" aria-label="Copy to clipboard">Copy</button></pre></section>
+<section class="proj-section"><h2>Example output</h2><pre class="cmd"><code>$ slopguard .
+slopguard: 1 suspect(s) found
+  UNKNOWN_ONLINE my_fake_lib  src/app.py:3</code></pre></section>
+<p><a class="btn" href="https://github.com/draftbyte/slopguard">View on GitHub</a> <a class="btn-ghost" href="https://github.com/draftbyte/slopguard/issues">Issues</a></p>
+</div><script>// DraftByte showcase — progressive enhancement only.
+// (1) Category filter on the home grid. (2) Copy-to-clipboard on install commands.
+// (3) Mobile nav: full-screen overlay menu (staggered slide-in, focus trap,
+//     ESC/backdrop close). Without JS the inline nav stays visible.
+// (4) Scroll reveal via IntersectionObserver; disabled under prefers-reduced-motion.
+// (5) Live command-center widget: fetches state.json, upgrades the static
+//     build-time fallback values; on any failure the static values remain.
+(function () {
+  "use strict";
+  // mark JS availability for CSS (overlay nav hides the inline nav only when JS works)
+  document.documentElement.classList.add("js");
+
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- (1) category filter -------------------------------------------------
+  var btns = document.querySelectorAll(".filter-btn");
+  var cards = document.querySelectorAll(".card");
+  if (btns.length && cards.length) {
+    var apply = function (cat) {
+      cards.forEach(function (c) {
+        var show = cat === "all" || c.getAttribute("data-category") === cat;
+        c.classList.toggle("is-hidden", !show);
+      });
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-cat") === cat ? "true" : "false");
+      });
+    };
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { apply(b.getAttribute("data-cat")); });
+    });
+  }
+
+  // ---- (2) copy-to-clipboard ------------------------------------------------
+  document.querySelectorAll(".cmd[data-copy]").forEach(function (pre) {
+    var btn = pre.querySelector(".copy-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var text = pre.getAttribute("data-copy");
+      var done = function () {
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // ---- (3) mobile nav: full-screen ledger overlay ---------------------------
+  // Without JS the nav stays visible in the header (progressive enhancement:
+  // the toggle only *adds* the overlay behavior on small screens).
+  var header = document.querySelector(".site-header");
+  var toggle = document.querySelector(".nav-toggle");
+  if (header && toggle) {
+    var nav = header.querySelector("#site-nav");
+    var closeBtn = nav ? nav.querySelector(".nav-close") : null;
+    var focusablesIn = function () {
+      return nav ? Array.prototype.filter.call(
+        nav.querySelectorAll("a[href], button"),
+        function (el) { return el.offsetParent !== null; }) : [];
+    };
+    var openNav = function () {
+      header.classList.add("nav-open");
+      toggle.setAttribute("aria-expanded", "true");
+      document.body.classList.add("nav-locked");
+      // keep background content out of tab order while the overlay is open
+      document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = true; });
+      // focus after the visibility transition has begun (2 frames)
+      if (closeBtn) requestAnimationFrame(function () {
+        requestAnimationFrame(function () { closeBtn.focus(); });
+      });
+    };
+    var closeNav = function (refocus) {
+      header.classList.remove("nav-open");
+      toggle.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("nav-locked");
+      document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = false; });
+      if (refocus !== false) toggle.focus();
+    };
+    toggle.addEventListener("click", function () {
+      if (header.classList.contains("nav-open")) closeNav(); else openNav();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", function () { closeNav(); });
+    // backdrop close: the overlay itself fills the screen, so a click that
+    // lands on the nav element (not one of its controls) counts as a backdrop
+    if (nav) nav.addEventListener("click", function (e) {
+      if (e.target === nav) closeNav();
+    });
+    header.querySelectorAll("nav a").forEach(function (a) {
+      a.addEventListener("click", function () { closeNav(false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!header.classList.contains("nav-open")) return;
+      if (e.key === "Escape") { closeNav(); return; }
+      if (e.key === "Tab" && nav) {
+        // focus trap inside the overlay
+        var items = focusablesIn();
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  // ---- (3b) section-index scroll spy (home page, desktop rail) ---------------
+  var siLinks = document.querySelectorAll(".section-index a[data-si]");
+  var siTargets = [];
+  siLinks.forEach(function (a) {
+    var t = document.getElementById(a.getAttribute("data-si"));
+    if (t) siTargets.push([t, a]);
+  });
+  if (siTargets.length && "IntersectionObserver" in window && !reduceMotion) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        siLinks.forEach(function (a) { a.classList.remove("is-current"); });
+        var hit = siTargets.filter(function (p) { return p[0] === en.target; })[0];
+        if (hit) hit[1].classList.add("is-current");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    siTargets.forEach(function (p) { spy.observe(p[0]); });
+  }
+
+  // ---- (4) scroll reveal ------------------------------------------------------
+  // Content is visible by default; hidden state only applies once JS marks the
+  // document (reveal-ready), so no-JS and reduced-motion users lose nothing.
+  var revealables = document.querySelectorAll(".reveal");
+  if (revealables.length && !reduceMotion && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    revealables.forEach(function (el) { io.observe(el); });
+    // safety sweep: anything already above/inside the viewport at init
+    // (anchor jumps, short pages) must never stay hidden
+    requestAnimationFrame(function () {
+      revealables.forEach(function (el) {
+        if (el.classList.contains("in")) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top < 0 || rect.top < window.innerHeight * 0.92) el.classList.add("in");
+      });
+    });
+  }
+
+  // ---- (5) live command-center widget ----------------------------------------
+  var widget = document.querySelector(".live-widget");
+  if (!widget) return;
+  var set = function (key, value) {
+    var el = widget.querySelector('[data-lw="' + key + '"]');
+    if (el) el.textContent = value;
+  };
+  var ageText = function (iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return "JUST NOW";
+    if (mins < 60) return mins + " MIN AGO";
+    if (mins < 1440) return Math.floor(mins / 60) + "H AGO";
+    return Math.floor(mins / 1440) + "D AGO";
+  };
+  var src = widget.getAttribute("data-src");
+  if (!src || !window.fetch) return;
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+  fetch(src, controller ? { signal: controller.signal } : {})
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (state) {
+      if (timer) clearTimeout(timer);
+      if (!state || !Array.isArray(state.repos)) return;
+      set("repos", String(state.repos.length));
+      var latest = null;
+      state.repos.forEach(function (r) {
+        var rel = r && r.releases && r.releases.latest;
+        if (rel && (!latest || (rel.published_at || "") > (latest.published_at || ""))) latest = rel;
+      });
+      if (latest && latest.tag_name) set("release", latest.tag_name);
+      if (state.generated_at) set("age", ageText(state.generated_at) || "SYNCED");
+      set("note", "Live from draftbyte command center state.json.");
+      widget.classList.add("is-live");
+    })
+    .catch(function () {
+      // graceful degradation: static build-time values stay on screen
+      set("note", "Live fetch unavailable — showing the build-time snapshot.");
+    });
+})();
+</script>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col footer-brand">
+      <p class="footer-name">DraftByte</p>
+      <p class="footer-tag">Small, offline, dependency-light tools.<br>AI-assisted drafts, reviewed and verified by a human.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Ledger</p>
+      <a href="../index.html">All projects</a>
+      <a href="https://github.com/draftbyte">GitHub organization</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Site</p>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <span>© 2026 DraftByte. Plain static HTML — no analytics, no tracking.</span>
+    <span>Generated by generate.py — the site is a view of the repositories, not a second copy of the truth.</span>
+  </div>
+</footer>
+</body>
+</html>
